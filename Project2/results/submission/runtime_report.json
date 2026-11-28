@@ -1,0 +1,10 @@
+{
+  "execution_status": "completed",
+  "mode": "report",
+  "geometry_load_build_s": 1.0291000419529155,
+  "section_polar_setup_s": 1.0389785419683903,
+  "analysis_wall_time_s": 333.6210027919151,
+  "analysis_status": "report_written",
+  "total_wall_time_s": 336.70630312501453,
+  "total_wall_time_min": 5.6117717187502425
+}

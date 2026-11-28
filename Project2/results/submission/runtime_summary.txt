@@ -1,0 +1,5 @@
+Actual computer runtime: 00:05:36.7 (336.71 s)
+geometry_load_build_s: 1.029 s
+section_polar_setup_s: 1.039 s
+analysis_wall_time_s: 333.621 s
+total_wall_time_s: 336.706 s

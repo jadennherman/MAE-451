@@ -1,0 +1,277 @@
+# MAE 451 Project 2 - Cherokee-like parametric concept
+# Units: FEET throughout; angles: DEGREES.
+# Axes: x aft from spinner tip, y right, z up from ground.
+# Open with: serveESP MAE451_Project2_Cherokee.csm
+# Uses only stock ESP/OpenCSM commands and the stock naca/supell UDPs.
+# No companion files, imported geometry, or external airfoil files required.
+#
+# Baseline: early Piper PA-28-180 Cherokee D proportions.
+# Published reference: 30 ft span, 160 ft^2 wing, 23.5 ft length,
+# 7.3 ft height, 10 ft main-wheel track, 6.2 ft wheelbase,
+# 76 inch propeller. Stations/cabin/tail shapes are concept assumptions.
+# Reference: Piper 753-765 Cherokee D Owner's Handbook, Section I.
+# https://piasaflyers.com/wp-content/uploads/2023/09/753-765_AOH_PA-28-180_D_Ref.pdf
+#
+# IMPORTANT: This is starting geometry, not a performance/weight solution.
+# NACA 2415 is a provisional airfoil, NOT a claim about the actual PA-28
+# airfoil. Trade it using your aerodynamic analysis before final selection.
+# Surfaces are neutral; flaps/ailerons/rudder are not separate movable parts.
+# Individual intersecting solids are retained for editing/display. Do not
+# sum their volumes/areas as aircraft mass/wetted area: intersections count twice.
+# Cabin contents are layout envelopes, not a CG or structural calculation.
+#
+# EDIT THESE DESIGN PARAMETERS IN ESP:
+DESPMTR wing_area       160.0
+DESPMTR wing_AR         5.625
+DESPMTR wing_taper      1.0
+DESPMTR wing_dihedral   7.0
+DESPMTR wing_incidence  2.0
+DESPMTR wing_tc         0.15
+DESPMTR wing_camber     0.02
+DESPMTR wing_x          6.8
+DESPMTR wing_z          2.7
+DESPMTR fuse_length     23.5
+DESPMTR cabin_width     3.5
+DESPMTR tail_span       10.0
+DESPMTR tail_chord      2.5
+DESPMTR tail_x          20.8
+DESPMTR tail_z          3.35
+DESPMTR tail_incidence  0.0
+DESPMTR fin_height      3.95
+DESPMTR fin_root_chord  4.5
+DESPMTR fin_tip_chord   2.15
+DESPMTR fin_x           19.0
+DESPMTR fin_sweep       2.1
+DESPMTR fin_z           3.35
+DESPMTR gear_track      10.0
+DESPMTR gear_wheelbase  6.2
+DESPMTR gear_main_x     10.1
+DESPMTR wheel_radius    0.7
+DESPMTR wheel_width     0.5
+DESPMTR prop_diameter   6.3333333333
+DESPMTR prop_z          3.9
+# 1 = exterior; 0 = remove fuselage/windows to inspect cabin layout.
+DESPMTR show_fuselage   1
+# 1 = show four occupant envelopes and baggage; 0 = hide.
+DESPMTR show_payload    0
+# 1 = show fixed landing gear and static two-blade propeller.
+DESPMTR show_details    1
+
+# Derived dimensions: projected gross wing area includes the buried center.
+# With taper=1 the default wing is the Cherokee's rectangular planform.
+# Incidence rotates about each section's leading edge (positive nose up).
+SET span        sqrt(wing_area*wing_AR)
+SET semispan    span/2
+SET root_chord  2*wing_area/(span*(1+wing_taper))
+SET tip_chord   root_chord*wing_taper
+SET tip_z       wing_z+semispan*tand(wing_dihedral)
+SET lx          fuse_length/23.5
+SET wy          cabin_width/3.5
+SET nose_x      gear_main_x-gear_wheelbase
+SET prop_radius prop_diameter/2
+
+# FUSELAGE: smooth loft of rounded superellipse sections in yz planes.
+# supell is made in xy; ROTATEY 90 places it in yz.
+MARK
+  UDPRIM supell rx 0.68 ry 0.7*wy n 2.6
+  ROTATEY 90
+  TRANSLATE 0.9*lx 0 3.9
+  UDPRIM supell rx 1.0 ry 1.3*wy n 2.6
+  ROTATEY 90
+  TRANSLATE 2*lx 0 3.9
+  UDPRIM supell rx 1.08 ry 1.52*wy n 2.6
+  ROTATEY 90
+  TRANSLATE 4.7*lx 0 3.8
+  UDPRIM supell rx 1.26 ry 1.62*wy n 2.6
+  ROTATEY 90
+  TRANSLATE 5.7*lx 0 3.85
+  UDPRIM supell rx 1.65 ry 1.75*wy n 2.6
+  ROTATEY 90
+  TRANSLATE 7.0*lx 0 4.0
+  UDPRIM supell rx 1.65 ry 1.75*wy n 2.6
+  ROTATEY 90
+  TRANSLATE 9.5*lx 0 4.0
+  UDPRIM supell rx 1.3 ry 1.5*wy n 2.6
+  ROTATEY 90
+  TRANSLATE 11.5*lx 0 3.85
+  UDPRIM supell rx 0.85 ry 0.95*wy n 2.6
+  ROTATEY 90
+  TRANSLATE 14*lx 0 3.55
+  UDPRIM supell rx 0.45 ry 0.48*wy n 2.6
+  ROTATEY 90
+  TRANSLATE 18*lx 0 3.35
+  UDPRIM supell rx 0.28 ry 0.24*wy n 2.6
+  ROTATEY 90
+  TRANSLATE 21.7*lx 0 3.35
+  UDPRIM supell rx 0.13 ry 0.08*wy n 2.6
+  ROTATEY 90
+  TRANSLATE 23.3*lx 0 3.35
+BLEND
+  ATTRIBUTE _name $Fuselage
+  ATTRIBUTE _color $white
+STORE fuselage
+IFTHEN show_fuselage GT 0
+  RESTORE fuselage
+ENDIF
+
+# WING: one solid per half. Airfoil initially lies in xy (y=thickness).
+# ROTATEX 90 maps airfoil thickness upward and section normal spanwise.
+# Dihedral comes from section translation, keeping span/area projected.
+PATBEG iside 2
+  SET side 2*iside-3
+  MARK
+    UDPRIM naca thickness wing_tc camber wing_camber sharpte 1
+    SCALE root_chord
+    ROTATEX 90
+    ROTATEY wing_incidence
+    TRANSLATE wing_x 0 wing_z
+    UDPRIM naca thickness wing_tc camber wing_camber sharpte 1
+    SCALE tip_chord
+    ROTATEX 90
+    ROTATEY wing_incidence
+    TRANSLATE wing_x side*semispan tip_z
+  RULE
+    ATTRIBUTE _name $Main_wing
+    ATTRIBUTE _color $white
+PATEND
+
+# HORIZONTAL TAIL / STABILATOR: symmetric NACA 0010, neutral position.
+PATBEG iside 2
+  SET side 2*iside-3
+  MARK
+    UDPRIM naca thickness 0.10 camber 0 sharpte 1
+    SCALE tail_chord
+    ROTATEX 90
+    ROTATEY tail_incidence
+    TRANSLATE tail_x*lx 0 tail_z
+    UDPRIM naca thickness 0.10 camber 0 sharpte 1
+    SCALE tail_chord
+    ROTATEX 90
+    ROTATEY tail_incidence
+    TRANSLATE tail_x*lx side*tail_span/2 tail_z
+  RULE
+    ATTRIBUTE _name $Stabilator
+    ATTRIBUTE _color $white
+PATEND
+
+# VERTICAL FIN: symmetric NACA 0010; swept, tapered vertical surface.
+MARK
+  UDPRIM naca thickness 0.10 camber 0 sharpte 1
+  SCALE fin_root_chord
+  TRANSLATE fin_x*lx 0 fin_z
+  UDPRIM naca thickness 0.10 camber 0 sharpte 1
+  SCALE fin_tip_chord
+  TRANSLATE (fin_x+fin_sweep)*lx 0 fin_z+fin_height
+RULE
+  ATTRIBUTE _name $Vertical_fin
+  ATTRIBUTE _color $white
+
+# GLAZING: thin overlapping patches clipped from an expanded fuselage.
+# They are cosmetic solids, not holes or structural/window thickness models.
+IFTHEN show_fuselage GT 0
+  RESTORE fuselage
+  SCALE 1.003
+  BOX 5.5*lx -2.0*wy 4.30 1.2*lx 4.0*wy 2.0
+  INTERSECT
+    ATTRIBUTE _name $Windshield
+    ATTRIBUTE _color $cyan
+  PATBEG iside 2
+    SET side 2*iside-3
+    SET window_y -2.0*wy
+    IFTHEN side GT 0
+      SET window_y 1.35*wy
+    ENDIF
+    RESTORE fuselage
+    SCALE 1.003
+    BOX 6.95*lx window_y 4.05 1.70*lx 0.65*wy 1.25
+    INTERSECT
+      ATTRIBUTE _name $Front_side_window
+      ATTRIBUTE _color $cyan
+    RESTORE fuselage
+    SCALE 1.003
+    BOX 8.90*lx window_y 4.05 1.60*lx 0.65*wy 1.25
+    INTERSECT
+      ATTRIBUTE _name $Rear_side_window
+      ATTRIBUTE _color $cyan
+  PATEND
+ENDIF
+
+IFTHEN show_details GT 0
+  # MAIN GEAR: 10 ft wheel-center track; tire bottoms at z=0.
+  PATBEG iside 2
+    SET side 2*iside-3
+    SET gear_y side*gear_track/2
+    SET attach_z wing_z+abs(gear_y)*tand(wing_dihedral)
+    CYLINDER gear_main_x*lx gear_y wheel_radius gear_main_x*lx gear_y attach_z 0.075
+      ATTRIBUTE _name $Main_gear_strut
+      ATTRIBUTE _color $black
+    CYLINDER gear_main_x*lx gear_y-wheel_width/2 wheel_radius gear_main_x*lx gear_y+wheel_width/2 wheel_radius wheel_radius
+      ATTRIBUTE _name $Main_tire
+      ATTRIBUTE _color $black
+    CYLINDER gear_main_x*lx gear_y-wheel_width/2-0.01 wheel_radius gear_main_x*lx gear_y+wheel_width/2+0.01 wheel_radius 0.28
+      ATTRIBUTE _name $Main_wheel_hub
+      ATTRIBUTE _color $white
+  PATEND
+
+  # NOSE GEAR: same nominal tire radius; fuselage attachment above wheel.
+  CYLINDER nose_x*lx 0 wheel_radius nose_x*lx 0 3.0 0.07
+    ATTRIBUTE _name $Nose_gear_strut
+    ATTRIBUTE _color $black
+  CYLINDER nose_x*lx -wheel_width/2 wheel_radius nose_x*lx wheel_width/2 wheel_radius wheel_radius
+    ATTRIBUTE _name $Nose_tire
+    ATTRIBUTE _color $black
+  CYLINDER nose_x*lx -wheel_width/2-0.01 wheel_radius nose_x*lx wheel_width/2+0.01 wheel_radius 0.28
+    ATTRIBUTE _name $Nose_wheel_hub
+    ATTRIBUTE _color $white
+
+  # SPINNER: tip defines x=0, propeller plane at x=0.85*lx.
+  CONE 0 0 prop_z 1.10*lx 0 prop_z 0.38
+    ATTRIBUTE _name $Spinner
+    ATTRIBUTE _color $white
+  # Stylized static two-blade propeller, not a blade-element design.
+  PATBEG iblade 2
+    SET blade_sign 2*iblade-3
+    MARK
+      UDPRIM supell rx 0.065 ry 0.12 n 2
+      TRANSLATE 0.85*lx 0 prop_z+blade_sign*0.28
+      UDPRIM supell rx 0.050 ry 0.26 n 2
+      TRANSLATE 0.85*lx 0 prop_z+blade_sign*prop_radius*0.55
+      UDPRIM supell rx 0.025 ry 0.10 n 2
+      TRANSLATE 0.85*lx 0 prop_z+blade_sign*prop_radius
+    BLEND
+      ATTRIBUTE _name $Propeller_blade
+      ATTRIBUTE _color $black
+  PATEND
+ENDIF
+
+# OPTIONAL CABIN LAYOUT: four seated occupant envelopes, two abreast.
+# Set show_payload=1 and show_fuselage=0 for an internal arrangement view.
+# Boxes are occupied-space envelopes; do not use their centroids as body CGs.
+IFTHEN show_payload GT 0
+  PATBEG irow 2
+    SET seat_x (7.0+(irow-1)*2.55)*lx
+    PATBEG iside 2
+      SET seat_y -1.40*wy
+      IFTHEN iside EQ 2
+        SET seat_y 0.15*wy
+      ENDIF
+      BOX seat_x seat_y 2.95 1.80*lx 1.25*wy 0.30
+        ATTRIBUTE _name $Seat_cushion
+        ATTRIBUTE _color $blue
+      BOX seat_x+1.55*lx seat_y 3.20 0.22*lx 1.25*wy 1.45
+        ATTRIBUTE _name $Seat_back
+        ATTRIBUTE _color $blue
+      BOX seat_x+0.25*lx seat_y+0.12*wy 3.25 1.20*lx 1.0*wy 1.25
+        ATTRIBUTE _name $Seated_occupant_envelope
+        ATTRIBUTE _color $yellow
+      SPHERE seat_x+1.0*lx seat_y+0.625*wy 4.80 0.33
+        ATTRIBUTE _name $Occupant_head_envelope
+        ATTRIBUTE _color $yellow
+    PATEND
+  PATEND
+  BOX 11.7*lx -0.8*wy 3.15 1.20*lx 1.6*wy 0.85
+    ATTRIBUTE _name $Baggage_envelope
+    ATTRIBUTE _color $green
+ENDIF
+
+END

@@ -1,0 +1,9 @@
+# Install in the Python environment configured for ESP/pyCAPS.
+# pyCAPS comes with ESP; do not install an unrelated PyPI package named pycaps.
+numpy>=1.24
+scipy>=1.10
+# Real section-polar backend; not needed for --demo or externally supplied CSVs.
+neuralfoil>=0.3
+
+# Figures and the consolidated analysis PDF for the submission workflow.
+matplotlib>=3.7

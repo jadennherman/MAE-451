@@ -1,0 +1,3 @@
+sizing_iteration,wing_area_ft2,engine_hp,usable_capacity_gal,closure_converged,closure_reason,gross_weight_lbf,range,takeoff_ground_roll,landing_ground_roll,dash,fuel_volume,reserve,section_confidence,takeoff_ground_roll_ft,landing_ground_roll_ft,range_nmi,dash_force_margin_N,estimated_usable_tank_limit_gal
+1,160.0,180.0,48,True,converged,2281.8452884265644,True,True,False,True,True,True,False,744.4458365998215,1027.5253954116931,500.844154744763,52.67561313038573,58.3229090909091
+2,168.0,180.0,48,True,converged,2296.0769875100673,True,True,True,True,True,True,False,714.2806682724508,984.9088263062068,500.84516473575604,27.10018035109647,62.90321734897023

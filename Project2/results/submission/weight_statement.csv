@@ -1,0 +1,26 @@
+component,weight_lbf,x_cg_ft,basis,row_type
+wing,237.69885047605803,8.986016163404713,Raymer 15.46,component
+horizontal_tail,23.716300109748992,21.73755964319565,Raymer 15.47,component
+vertical_tail,14.169412604902499,20.679757603031682,Raymer 15.48,component
+fuselage,126.8957652456506,10.7,Raymer 15.49,component
+main_gear,83.33018134295824,10.1,Raymer 15.50; fixed-gear correction if selected,component
+nose_gear,25.78941658777311,3.8999999999999995,Raymer 15.51; fixed-gear correction if selected,component
+installed_engine_prop_mounts,472.2198014950822,3.0,"Raymer 15.52, combined installed group",component
+fuel_system,39.19466354878166,9.093918726493255,Raymer 15.53,component
+flight_controls,18.175866250585266,11.0,Raymer 15.54,component
+hydraulics_brakes,3.2990261137406987,9.0,"Raymer 15.55, selected Kh",component
+electrical,129.9927787385699,6.5,Raymer 15.56,component
+installed_avionics,58.38971337744247,6.0,Raymer 15.57,component
+air_conditioning,0.0,8.0,"Raymer 15.58, zero if absent",component
+furnishings,68.56172211722674,9.0,Raymer 15.59,component
+instruments,25.0,6.0,Explicit allowance: GA excerpt has no separate instrument equation,component
+operating_fluids,15.0,3.0,Explicit oil/other fluid allowance; avoid duplication with engine basis,component
+unusable_fuel,12.0,9.093918726493255,Included in operational empty-weight convention,component
+occupant_1,190.0,8.1,Assumed seated body CG; not seat-box centroid,component
+occupant_2,190.0,8.1,Assumed seated body CG; not seat-box centroid,component
+occupant_3,190.0,10.65,Assumed seated body CG; not seat-box centroid,component
+occupant_4,190.0,10.65,Assumed seated body CG; not seat-box centroid,component
+baggage,20.0,12.3,Assumed payload,component
+usable_fuel,161.44145245966845,9.093918726493255,"Assumed symmetric wing tanks, fixed CG",component
+EMPTY SUBTOTAL,1353.4334980085202,6.918485906910177,,subtotal
+DISPATCH TOTAL,2294.874950468189,7.931955519386226,,total

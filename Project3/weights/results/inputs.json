@@ -1,6 +1,6 @@
 {
   "csm": "geometry/transport.csm",
-  "csm_sha256": "f23d4c5d8aa413f15e9485e780932a9196e7447e72c213f50d4e77be51cabf3f",
+  "csm_sha256": "6ce243d8d271c37a3ff8cdc8788101a2851b432288f4b86097856764daf4705b",
   "assumptions": {
     "mtow_kg": 81000,
     "mlw_kg": 69000,
@@ -34,10 +34,17 @@
     "wing_span_m": 35.8,
     "wing_mac_m": 4.021383924876593,
     "wing_quarter_chord_x_m": 17.524073982497715,
-    "wing_tank_x_m": 17.328722845356705,
+    "wing_tank_x_m": 17.87812784815213,
     "center_tank_x_m": 15.004000000000001,
+    "gross_wing_tank_volume_m3": 18.419478813971836,
+    "gross_center_tank_volume_m3": 3.6343999999999994,
+    "baggage_hold_volumes_m3": [
+      17.270419,
+      16.287699999999997
+    ],
     "fuselage_wetted_area_m2": 442.04547745143,
-    "nacelle_wetted_area_each_m2": 27.78022992833916,
+    "nacelle_wetted_area_each_m2": 28.033268466920163,
+    "engine_cg_x_m": 13.635,
     "premium_seats": 16,
     "economy_seats": 159
   }

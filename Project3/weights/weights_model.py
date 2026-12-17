@@ -86,6 +86,7 @@ class Geometry:
 
 def read_geometry(csm_path=DEFAULT_CSM):
     """Read the working CSM through pyCAPS. Keep only numeric data after close."""
+    import numpy as np
     import pyCAPS
     from pyEGADS import egads
 
@@ -94,6 +95,8 @@ def read_geometry(csm_path=DEFAULT_CSM):
                                 capsFile=str(Path(csm_path).resolve()), outLevel=0)
         try:
             geometry = problem.geometry
+            for flag in ("showCabin", "showBaggage", "showFuelTanks", "showExtendedGear", "showGearBays"):
+                geometry.cfgpmtr[flag].value = 0
             bodies, units = geometry.bodies()
             if str(units) != "m":
                 raise ValueError(f"Expected the transport CSM in meters, got {units}")
@@ -114,13 +117,24 @@ def read_geometry(csm_path=DEFAULT_CSM):
                 areas[name] = sum(p[1] for p in props)
                 centroids[name] = sum(p[0] * p[2][0] for p in props) / sum(p[0] for p in props)
 
-            # Include nacelle outer skins only. The CAD envelopes have flat closure faces.
+            # On the flow-through cowl, exterior normals point away from the
+            # duct centerline and the inner wall normals point toward it.
             areas["Nacelle"] = 0.0
             for body in groups["Nacelle"]:
+                _, center_y, center_z = body.getMassProperties()[2]
+                outer_area = 0.0
                 for face in body.getBodyTopos(egads.FACE):
-                    low, high = face.getBoundingBox()
-                    if high[0] - low[0] > 1e-5:
-                        areas["Nacelle"] += face.getMassProperties()[1]
+                    (u_min, u_max, v_min, v_max), _ = face.getRange()
+                    (_, y, z), (du, dv), _ = face.evaluate(
+                        ((u_min + u_max) / 2, (v_min + v_max) / 2)
+                    )
+                    orientation = face.getTopology()[1]
+                    radial = (0, y - center_y, z - center_z)
+                    if np.dot(orientation * np.cross(du, dv), radial) > 0:
+                        outer_area += face.getMassProperties()[1]
+                if outer_area <= 0:
+                    raise ValueError("No outward-facing skin found on the ESP nacelle")
+                areas["Nacelle"] += outer_area
             nacelle_width = max(body.getBoundingBox()[1][1] - body.getBoundingBox()[0][1]
                                 for body in groups["Nacelle"])
             fuselage = groups["Fuselage"][0]
@@ -186,7 +200,7 @@ def estimate_empty(geometry, a=Assumptions()):
     pressure_volume = (a.pressure_volume_factor * pi * (d.fuselageDiameter / 2)**2
                        * (d.pressurizedEnd - d.pressurizedStart) * ft**3)
     cabin_x = (d.premiumFirstRowX + geometry.economy_seat_x_m[-1]) / 2
-    mid_hold_x = (d.forwardHoldStart + d.forwardHoldEnd + d.aftHoldStart + d.aftHoldEnd) / 4
+    mid_hold_x = sum(o.baggageHoldX) / len(o.baggageHoldX)
     components = []
 
     def raymer(name, pounds, station, equation):
@@ -234,7 +248,7 @@ def estimate_empty(geometry, a=Assumptions()):
     raymer("Handling gear", 3.0e-4 * wdg, mid_hold_x, "15.44")
 
     components.append(MassItem("Basic engines including fluids", "Basic empty",
-                               a.engine_kg_each * n_engines, x["Nacelle"], "EASA.E.110 p. 7"))
+                               a.engine_kg_each * n_engines, o.engineCGX, "EASA.E.110 p. 7"))
     for label, stations, mass in (
         ("Premium seats", geometry.premium_seat_x_m, a.premium_seat_kg),
         ("Economy seats", geometry.economy_seat_x_m, a.economy_seat_kg),
@@ -267,8 +281,7 @@ def loading_envelope(geometry, components, a=Assumptions()):
         raise ValueError("Operating empty mass exceeds the assumed maximum zero-fuel mass")
 
     wing_capacity = a.usable_fuel_kg * (1 - a.center_tank_fraction)
-    forward_hold_x = (d.forwardHoldStart + d.forwardHoldEnd) / 2
-    aft_hold_x = (d.aftHoldStart + d.aftHoldEnd) / 2
+    forward_hold_x, aft_hold_x = o.baggageHoldX
     payload_cases = []
     weights = set()
     for n in range(len(seats) + 1):
@@ -324,7 +337,7 @@ def loading_envelope(geometry, components, a=Assumptions()):
 
 def write_csv(path, rows):
     with path.open("w", newline="") as stream:
-        writer = csv.DictWriter(stream, fieldnames=list(rows[0]))
+        writer = csv.DictWriter(stream, fieldnames=list(rows[0]), lineterminator="\n")
         writer.writeheader()
         for row in rows:
             writer.writerow({key: round(value, 6) if isinstance(value, float) else value
@@ -421,8 +434,12 @@ def main():
             "wing_quarter_chord_x_m": geometry.outputs.wingQuarterX,
             "wing_tank_x_m": geometry.outputs.wingTankX,
             "center_tank_x_m": geometry.outputs.centerTankX,
+            "gross_wing_tank_volume_m3": geometry.outputs.grossWingTankVolume,
+            "gross_center_tank_volume_m3": geometry.outputs.grossCenterTankVolume,
+            "baggage_hold_volumes_m3": geometry.outputs.baggageHoldVolume,
             "fuselage_wetted_area_m2": geometry.areas_m2["Fuselage"],
             "nacelle_wetted_area_each_m2": geometry.areas_m2["Nacelle"] / 2,
+            "engine_cg_x_m": geometry.outputs.engineCGX,
             "premium_seats": len(geometry.premium_seat_x_m),
             "economy_seats": len(geometry.economy_seat_x_m),
         },
@@ -441,6 +458,11 @@ def main():
         print(f"Usable fuel allowed at full passenger payload: {raw_fuel_margin:,.0f} kg")
     else:
         print("Full passenger payload exceeds a provisional structural mass limit")
+    gross_tank_fuel = ((geometry.outputs.grossWingTankVolume + geometry.outputs.grossCenterTankVolume)
+                       * assumptions.fuel_density_kg_m3)
+    if gross_tank_fuel < assumptions.usable_fuel_kg + assumptions.unusable_fuel_kg:
+        print(f"Tank packaging shortfall: {gross_tank_fuel:,.0f} kg gross CAD ceiling "
+              f"versus {assumptions.usable_fuel_kg:,.0f} kg assumed usable fuel")
     print(f"Loading CG bounds: {fwd['forward_cg_pct_mac']:.1f} to {aft['aft_cg_pct_mac']:.1f}% MAC")
     print(f"Outputs in {args.output_dir}")
 

@@ -1,0 +1,21 @@
+# Project 3 transonic transport
+
+The project uses one folder per design discipline. ESP defines the aircraft geometry. The weights, aerodynamics, and propulsion models supply inputs to aircraft sizing and closure. Trade studies evaluate multiple configurations using those same analyses.
+
+| Directory | Contents |
+| --- | --- |
+| [Market and requirements](market-requirements/market-and-requirements.md) | Competitor benchmarks, mission requirements, and performance objectives |
+| [Geometry](geometry/geometry.md) | Working ESP model, geometry notes, and layout drawings |
+| `weights/` | Component weight and center-of-gravity analysis |
+| `aerodynamics/` | Aerodynamic and trim models |
+| `propulsion/` | Thrust and fuel-consumption models |
+| `sizing/` | Mission simulation, fuel and takeoff weight closure, and constraint sizing |
+| `trade-studies/` | Configuration comparisons and design selection |
+| [History](history/design-log.md) | Report notes, design decisions, verification, and the accepted geometry snapshot |
+
+Open the working geometry in ESP from the MAE-451 root.
+
+```zsh
+cd Project3/geometry
+serveESP transport.csm
+```

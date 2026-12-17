@@ -1,0 +1,37 @@
+# Project 3 design log
+
+The design log records decisions, supporting evidence, model revisions, and verification for the written report. The [approved baseline](transport-baseline.csm) captures the geometry accepted after the fin revision. The [working model](../geometry/transport.csm) started as an identical copy and is the input for subsequent iterations.
+
+## December 16, 2026
+
+### Assignment and course precedent
+
+Project 3 calls for a transonic transport that competes with the Boeing 737 and Airbus A320. The assignment leaves the numerical requirements to the designer and explicitly calls for compressibility and drag rise, high-bypass turbofan thrust and fuel consumption as functions of altitude and speed, and a quantitative comparison with the competitors. The Project 1 and 2 assignment briefs provide course precedent for trades, feasibility, mission modeling, and report coverage. This project uses its own geometry and analysis implementation.
+
+The confirmed course references cover market requirements, aircraft geometry, performance, aerodynamics, propulsion, weight closure, trade studies, stability, landing gear, and transport design. Raymer’s *Aircraft Design: A Conceptual Approach*, §15.3.2, pp. 574–575 provides the cargo/transport component weight equations. Definitions and native units are on pp. 576–579.
+
+### Market and requirements
+
+The [market study](../market-requirements/market-and-requirements.md) selected the 737-8 and A320neo as direct benchmarks. The proposed aircraft carries 175 passengers and 18.34 t of design payload over 3,300 nmi still air with project reserves. Nominal cruise is Mach 0.78 at FL350. Preliminary dry field limits are 2,300 m at maximum takeoff weight and 1,800 m at maximum landing weight with the landing dispatch factor. The objective is 5% lower block fuel than the better incumbent on the matched Boston–Miami comparison mission. Published planning estimates support the initial comparison, and the field limits are provisional.
+
+Course basis includes *The Aircraft Industry, Markets, and Requirements* (L1, slides 35–39 and 43–48), *Aircraft Performance* (L4–5, slides 48–49 and 64–76), and *Subsonic Transport Aircraft: Design, Regulation, and Cost* (L25–26, slides 3–5, 23–28, and 51–53).
+
+### Geometry and approval
+
+The initial configuration is a conventional low-wing twinjet with underwing nacelles. The 39.30 m fuselage houses a 175-seat single-aisle cabin with 16 premium and 159 economy seats. The wing has a 35.80 m span, a 126.0 m² gross reference area, 27° quarter-chord sweep, and 2° tip washout. ESP built both the baseline geometry and a test variant with modified wing span, area, sweep, and thickness.
+
+The initial fin appeared too far forward. Its root leading edge moved from station 28.65 to 30.80 m and the root plane dropped from 1.40 to 1.00 m above fuselage centerline. The fin area is 24.5 m². The aft move increased the moment arm from 14.62 to 16.77 m and the volume coefficient from 0.079 to 0.091. ESP built the revised assembly, and 21 samples along the fin root chord line fell within the fuselage solid. The revised geometry was accepted as the project baseline. The [geometry notes](../geometry/geometry.md) and [drawing set](../geometry/geometry-layout.pdf) capture the dimensions and packaging assumptions at approval. Aerodynamic sections, gear placement, usable holds, and loaded-CG clearance remain preliminary.
+
+Course basis includes *Aircraft Geometry* (L3, slides 19–23), *Aerodynamics* (L6–11, slides 24–28), *Stability, Control & Empennage Design* (L19, slides 19–21 and 25), and *Landing Gear* (L20, slides 6–14).
+
+### Geometry and weights interface
+
+ESP defines the geometry. Python consumes the CSM’s design parameters, derived outputs, and measured properties through pyCAPS. Weight-model inputs such as engine dry mass and systems assumptions belong with the analysis. The planned component statement pairs each weight with a station for the loaded CG calculation. Empirical component weights use provisional takeoff and landing weights until a mission fuel model supports closure. See *Weight Closure & Sizing* (L14–15, slides 14–20 and 22–27).
+
+### Verified local Python
+
+ESP 1.29 ships with Python 3.12.10 at `/Users/jadenherman/software/ESP129/Python-3.12.10/bin/python3`. The local `ESPenv.sh` adds the ESP bindings to `PYTHONPATH`. This interpreter imported pyCAPS, NumPy, SciPy, and Matplotlib. A temporary CAPS problem opened the approved geometry and returned a 35.8 m span, 126.0 m² wing area, and fin root at 30.8 m. The bare `python3` command in the checked shell resolved to Anaconda, so the verification used the explicit ESP executable.
+
+### Project directories
+
+The [project index](../README.md) records the discipline folders and the working ESP launch location. Market and geometry artifacts moved into their discipline folders. The baseline snapshot stays with the design history.

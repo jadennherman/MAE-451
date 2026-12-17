@@ -1,0 +1,150 @@
+# Project 3 transonic transport, conceptual geometry in meters.
+# Coordinates: x aft from nose, y starboard, z up from fuselage centerline.
+attribute capsLength $m
+
+despmtr fuselageLength 39.3
+despmtr fuselageDiameter 4.02
+despmtr wingSpan 35.8
+despmtr wingArea 126.0
+despmtr wingSweep 27.0
+despmtr wingDihedral 5.0
+despmtr kinkFraction 0.35
+despmtr rootChord 6.20
+despmtr tipChord 1.45
+despmtr wingRootX 12.4
+despmtr wingRootZ -1.05
+despmtr rootThickness 0.13
+despmtr kinkThickness 0.115
+despmtr tipThickness 0.10
+despmtr tipWashout 2.0
+despmtr horizontalArea 34.0
+despmtr horizontalAR 4.6
+despmtr horizontalTaper 0.35
+despmtr horizontalSweep 32.0
+despmtr horizontalRootX 31.85
+despmtr verticalArea 24.5
+despmtr verticalSpan 6.15
+despmtr verticalTaper 0.32
+despmtr verticalSweep 38.0
+despmtr verticalRootX 30.80
+despmtr verticalRootZ 1.00
+despmtr nacelleX 11.7
+despmtr nacelleY 5.1
+despmtr nacelleZ -2.05
+despmtr nacelleLength 4.30
+despmtr nacelleRadius 1.12
+
+set fuseRadius fuselageDiameter/2
+set semispan wingSpan/2
+set kinkY kinkFraction*semispan
+set kinkChord wingArea/semispan-kinkFraction*rootChord-(1-kinkFraction)*tipChord
+set kinkX wingRootX+kinkY*tand(wingSweep)+(rootChord-kinkChord)/4
+set wingTipX wingRootX+semispan*tand(wingSweep)+(rootChord-tipChord)/4
+set horizontalHalfSpan sqrt(horizontalAR*horizontalArea)/2
+set horizontalRootChord horizontalArea/(horizontalHalfSpan*(1+horizontalTaper))
+set horizontalTipChord horizontalTaper*horizontalRootChord
+set horizontalTipX horizontalRootX+horizontalHalfSpan*tand(horizontalSweep)+(horizontalRootChord-horizontalTipChord)/4
+set verticalRootChord 2*verticalArea/(verticalSpan*(1+verticalTaper))
+set verticalTipChord verticalTaper*verticalRootChord
+set verticalTipX verticalRootX+verticalSpan*tand(verticalSweep)+(verticalRootChord-verticalTipChord)/4
+
+# Nose, constant-width cabin barrel, and upswept aft body.
+mark
+skbeg 0 0 -0.42
+skend
+udprim ellipse ry 0.52*fuseRadius rz 0.51*fuseRadius
+translate 0.028*fuselageLength 0 -0.27
+udprim ellipse ry 0.83*fuseRadius rz 0.82*fuseRadius
+translate 0.076*fuselageLength 0 -0.10
+udprim ellipse ry fuseRadius rz fuseRadius
+translate 0.132*fuselageLength 0 0
+store forwardBarrel 0 1
+restore forwardBarrel
+udprim ellipse ry fuseRadius rz fuseRadius
+translate 0.794*fuselageLength 0 0
+store aftBarrel 0 1
+restore aftBarrel
+udprim ellipse ry 0.68*fuseRadius rz 0.76*fuseRadius
+translate 0.878*fuselageLength 0 0.10
+udprim ellipse ry 0.32*fuseRadius rz 0.45*fuseRadius
+translate 0.953*fuselageLength 0 0.35
+skbeg fuselageLength 0 0.54
+skend
+blend 0 0
+attribute _name $Fuselage
+
+# The NACA sections provide placeholder loft thickness and camber.
+# Put the planform kink at a ruled seam and build each wing half separately.
+patbeg side 2
+    set sign 2*side-3
+    mark
+    udprim naca Thickness rootThickness Camber 0.015
+    scale rootChord
+    rotatex 90 0 0
+    translate wingRootX 0 wingRootZ
+    udprim naca Thickness kinkThickness Camber 0.015
+    scale kinkChord
+    rotatex 90 0 0
+    rotatey -tipWashout*kinkFraction kinkChord/4 0
+    translate kinkX sign*kinkY wingRootZ+kinkY*tand(wingDihedral)
+    udprim naca Thickness tipThickness Camber 0.015
+    scale tipChord
+    rotatex 90 0 0
+    rotatey -tipWashout tipChord/4 0
+    translate wingTipX sign*semispan wingRootZ+semispan*tand(wingDihedral)
+    rule
+    attribute _name $Wing
+patend
+
+patbeg side 2
+    set sign 2*side-3
+    mark
+    udprim naca Thickness 0.10
+    scale horizontalRootChord
+    rotatex 90 0 0
+    translate horizontalRootX 0 0.66
+    udprim naca Thickness 0.09
+    scale horizontalTipChord
+    rotatex 90 0 0
+    translate horizontalTipX sign*horizontalHalfSpan 0.66+horizontalHalfSpan*tand(5)
+    rule
+    attribute _name $HorizontalTail
+patend
+
+mark
+udprim naca Thickness 0.11
+scale verticalRootChord
+translate verticalRootX 0 verticalRootZ
+udprim naca Thickness 0.09
+scale verticalTipChord
+translate verticalTipX 0 verticalRootZ+verticalSpan
+rule
+attribute _name $VerticalTail
+
+# Nacelle outer envelopes and parametric pylon envelopes.
+patbeg side 2
+    set sign 2*side-3
+    mark
+    udprim ellipse ry 0.88*nacelleRadius rz 0.88*nacelleRadius
+    translate nacelleX sign*nacelleY nacelleZ
+    udprim ellipse ry nacelleRadius rz nacelleRadius
+    translate nacelleX+0.24*nacelleLength sign*nacelleY nacelleZ
+    udprim ellipse ry 0.93*nacelleRadius rz 0.93*nacelleRadius
+    translate nacelleX+0.64*nacelleLength sign*nacelleY nacelleZ
+    udprim ellipse ry 0.63*nacelleRadius rz 0.63*nacelleRadius
+    translate nacelleX+nacelleLength sign*nacelleY nacelleZ
+    blend 0 0
+    attribute _name $Nacelle
+
+    mark
+    udprim naca Thickness 0.13
+    scale 2.6
+    translate nacelleX+0.9 sign*nacelleY nacelleZ+0.85*nacelleRadius
+    udprim naca Thickness 0.13
+    scale 2.4
+    translate wingRootX+nacelleY*tand(wingSweep)+0.75 sign*nacelleY wingRootZ+nacelleY*tand(wingDihedral)+0.08
+    rule
+    attribute _name $Pylon
+patend
+
+end

@@ -51,3 +51,9 @@ The gross CAD tanks enclose 22.05 m³, equivalent to 17.64 t of fuel at 800 kg/m
 ### Native ESP nacelles
 
 Replaced the lofted nacelle envelopes with the installed ESP `nacelle` UDF, following the manual and the shipped `nacelle_udf_1` example. The cowls are open through the bore and intersect the pylon envelopes. Static nacelle clearance is 0.54 m. The weights script measures 28.03 m² of exterior cowl area per side and locates each basic engine at an assumed station of 13.64 m instead of using the cowl centroid. The regenerated results give 34.76 t operating empty and 0.8–66.1% MAC for the same provisional loading case. [ESP User’s Manual, nacelle UDF](https://flexcompute.github.io/EngineeringSketchPad/EngSketchPad/ESP/ESP-help.html#nacelle-udf)
+
+### Clean cruise aerodynamics
+
+The [clean aero model](../aerodynamics/README.md) combines ESP geometry, a Raymer parasite buildup, wing-body and tail moment balance, induced drag, and the course Korn strip wave-drag model. Existing CSM section dimensions are now named parameters or outputs for analysis. The 60, 70, and 75 t flight masses bracket reference cruise points. At Mach 0.78, FL350, 70 t, and 25% MAC, the supercritical technology assumption gives 41.3 kN drag and lift-to-drag ratio 16.6. The conventional wing sensitivity gives 52.0 kN and lift-to-drag ratio 13.2. The technology cases use the same geometry and do not establish measured airfoil performance. See *Aerodynamics* (L6–11, slides 13–28) and Raymer, *Aircraft Design: A Conceptual Approach*, pp. 397–400 and 416–425.
+
+The cruise sweep was checked at fixed mass and altitude. The induced coefficient varies with the fourth inverse power of Mach because the required lift coefficient varies with the second inverse power of Mach. At 70 t the numerical Mach 0.60 result exceeds the preliminary clean lift-coefficient screen. That point remains in the CSV with its screen flag, and the plots show only points within the screen.

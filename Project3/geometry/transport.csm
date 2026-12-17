@@ -30,6 +30,8 @@ despmtr horizontalTaper 0.35
 despmtr horizontalSweep 32.0
 despmtr horizontalRootX 31.85
 despmtr horizontalRootZ 0.66
+despmtr horizontalRootThickness 0.10
+despmtr horizontalTipThickness 0.09
 despmtr verticalArea 24.5
 despmtr verticalSpan 6.15
 despmtr verticalTaper 0.32
@@ -37,6 +39,7 @@ despmtr verticalSweep 38.0
 despmtr verticalRootX 30.80
 despmtr verticalRootZ 1.00
 despmtr verticalRootThickness 0.11
+despmtr verticalTipThickness 0.09
 despmtr nacelleX 11.7
 despmtr nacelleY 5.1
 despmtr nacelleZ -2.05
@@ -47,6 +50,9 @@ despmtr nacelleExitRatio 0.63
 despmtr nacelleSectionThickness 0.060
 despmtr nacelleSectionCamber 0.025
 despmtr engineCGFraction 0.45
+despmtr pylonLowerChord 2.60
+despmtr pylonUpperChord 2.40
+despmtr pylonThickness 0.13
 
 # Stations and dimensions from the preliminary interior and gear layout.
 despmtr noseGearX 4.65
@@ -151,6 +157,11 @@ outpmtr horizontalQuarterX
 outpmtr verticalQuarterX
 outpmtr centerTankX
 outpmtr engineCGX
+outpmtr kinkChord
+outpmtr horizontalRootChord
+outpmtr horizontalTipChord
+outpmtr verticalRootChord
+outpmtr verticalTipChord
 
 dimension gearColor 1 3 0
 dimension bayColor 1 3 0
@@ -219,11 +230,11 @@ patend
 patbeg side 2
     set sign 2*side-3
     mark
-    udprim naca Thickness 0.10
+    udprim naca Thickness horizontalRootThickness
     scale horizontalRootChord
     rotatex 90 0 0
     translate horizontalRootX 0 horizontalRootZ
-    udprim naca Thickness 0.09
+    udprim naca Thickness horizontalTipThickness
     scale horizontalTipChord
     rotatex 90 0 0
     translate horizontalTipX sign*horizontalHalfSpan horizontalRootZ+horizontalHalfSpan*tand(5)
@@ -236,7 +247,7 @@ mark
 udprim naca Thickness verticalRootThickness
 scale verticalRootChord
 translate verticalRootX 0 verticalRootZ
-udprim naca Thickness 0.09
+udprim naca Thickness verticalTipThickness
 scale verticalTipChord
 translate verticalTipX 0 verticalRootZ+verticalSpan
 rule
@@ -262,11 +273,11 @@ patbeg side 2
     attribute capsIntent $OuterMoldLine
 
     mark
-    udprim naca Thickness 0.13
-    scale 2.6
+    udprim naca Thickness pylonThickness
+    scale pylonLowerChord
     translate nacelleX+0.9 sign*nacelleY nacelleZ+0.85*nacelleRadius
-    udprim naca Thickness 0.13
-    scale 2.4
+    udprim naca Thickness pylonThickness
+    scale pylonUpperChord
     translate wingRootX+nacelleY*tand(wingSweep)+0.75 sign*nacelleY wingRootZ+nacelleY*tand(wingDihedral)+0.08
     rule
     attribute _name $Pylon

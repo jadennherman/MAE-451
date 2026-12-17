@@ -356,7 +356,7 @@ def plot_envelope(path, rows, assumptions):
                      label="Calculated loading envelope")
     ax.axhline(assumptions.mlw_kg / 1000, color="#875f48", linestyle="--", label="Assumed MLW")
     ax.set(xlabel="Longitudinal CG (% MAC)", ylabel="Aircraft mass (t)",
-           title="Project 3 preliminary loading envelope")
+           title="Preliminary loading envelope")
     ax.grid(alpha=0.23)
     ax.legend(loc="best")
     fig.savefig(path, dpi=170)
@@ -389,7 +389,7 @@ def plot_component_weights(path, components):
     colors = ["#1c4c66", "#3b827e", "#76a9c3", "#b78145",
               "#725995", "#c898a9", "#718052", "#9daeb6"]
     fig, ax = plt.subplots(figsize=(9, 5.4), layout="constrained")
-    fig.suptitle("Project 3 operating empty weight by component", fontsize=16, weight="bold")
+    fig.suptitle("Operating empty weight by component", fontsize=16)
     slices, _ = ax.pie([totals[group] for group in ordered], colors=colors,
                        startangle=90, counterclock=False,
                        wedgeprops={"edgecolor": "white", "linewidth": 1.2})

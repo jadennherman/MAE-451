@@ -1,0 +1,31 @@
+# Clean aerodynamics
+
+From the repository root with the ESP Python interpreter selected:
+
+```zsh
+python3 -m Project3.aerodynamics.aero_model
+```
+
+The model reads the ten clean exterior bodies and the reference geometry from the working CSM through pyCAPS. It writes the [Mach sweep](results/cruise_sweep.csv), [Mach 0.78 results](results/design_point.csv), [drag plots](results/cruise_drag.png), and [assumptions and geometry provenance](results/inputs.json). The CLI accepts a compatible `--csm`, `--altitude-ft`, `--cg-pct-mac`, and `--output-dir`. `CleanAero.at_lift` evaluates a specified aircraft lift coefficient. `CleanAero.level_flight` calculates that lift coefficient from flight mass and returns total drag in newtons.
+
+## Baseline at Mach 0.78 and FL350
+
+All cases use ISA, a CG at 25% MAC, and the same CAD geometry. Flight masses are sensitivity cases. The 75 t case is above the present full-passenger mass with the gross CAD fuel ceiling. A solved mission has yet to establish the actual top-of-climb mass.
+
+| Mass | Wing technology assumption | Lift coefficient | Drag coefficient | Lift-to-drag ratio | Total drag |
+| --- | --- | ---: | ---: | ---: | ---: |
+| 60 t | Supercritical | 0.460 | 0.0291 | 15.8 | 37.2 kN |
+| 70 t | Supercritical | 0.537 | 0.0323 | 16.6 | 41.3 kN |
+| 75 t | Supercritical | 0.575 | 0.0341 | 16.9 | 43.6 kN |
+| 70 t | Conventional | 0.537 | 0.0407 | 13.2 | 52.0 kN |
+
+At 70 t, the supercritical-wing case has 201.5 parasite drag counts, 112.6 untrimmed induced counts, 6.1 incremental trim counts, and 2.5 wave counts. One count is 0.0001 in drag coefficient. Changing only the Korn technology factor from 0.95 to 0.87 adds about 10.7 kN of drag. The lowest predicted sectional drag-divergence Mach shifts from 0.820 to 0.731. These are empirical technology cases. The NACA loft sections in CAD supply geometry and thickness, and no supercritical airfoil has been selected or validated. See *Aerodynamics* (L6–11, slides 25–28).
+
+## How the model works
+
+- **Lift.** ISA supplies density, sound speed, viscosity, and dynamic pressure. Level flight sets total lift equal to weight. Raymer's subsonic finite-wing slope estimates the angle of attack from wing-body lift, with a −1.5° zero-lift assumption, the ESP washout distribution, and an exposed-area and fuselage correction. The angle is relative to the wing root chord. See Raymer, *Aircraft Design: A Conceptual Approach*, pp. 397–400, Eq. 12.6.
+- **Parasite drag.** Each clean component uses turbulent skin friction, a form factor, an interference factor, and CAD wetted area. Wing and tail strip areas estimate the fraction of each lifting surface exposed beyond the fuselage. The model uses outer nacelle wetted area and a 5% excrescence allowance. The empirical form-factor Mach multiplier has a floor of 1 at low speed. See *Aerodynamics* (L6–11, slides 13–23) and Raymer, pp. 416–425, Eqs. 12.24, 12.27, and 12.30–12.32.
+- **Trim and induced drag.** Wing-body and tail lift satisfy force and moment balance about the chosen CG. The model uses the wing and horizontal-tail quarter-chord stations, an assumed wing-body moment coefficient of −0.055, and a tail dynamic-pressure ratio of 0.90. At the 70 t reference point, the tail supplies 16.7 kN of downforce. The trim entry is the difference between the separate wing-body and tail induced drag and the induced drag if the wing-body carries all lift. The trim solution estimates required tail lift without resolving a control deflection or checking available authority. See *Aerodynamics* (L6–11, slide 23) and *Stability, Control & Empennage Design* (L19, slides 5 and 19–21).
+- **Wave drag.** The model distributes wing-body lift on exposed strips with an elliptical load and a washout perturbation. The distribution is normalized to conserve the wing-body lift found by trim. Strip technology factor, local thickness, local lift coefficient, and local maximum-thickness-line sweep enter the Korn calculation. The horizontal and vertical tails use a conventional technology factor, with zero vertical-tail side force in symmetric flight. The model applies the fourth-power drag rise above critical Mach and sums the strip contributions on the gross wing area. See *Aerodynamics* (L6–11, slides 25–28).
+
+The sweep covers a clean, symmetric configuration over Mach 0.60–0.86. Each curve holds altitude and mass fixed and changes lift coefficient to maintain level flight. The CSV retains points flagged by the clean lift-coefficient screen, including the 70 t Mach 0.60 case at a lift coefficient of 0.907. The plots omit flagged points. The tabulated fraction of exposed wing area above local drag divergence helps distinguish weak drag rise from extrapolation. Separate fuselage and nacelle wave drag, high-lift surfaces, stall, buffet, and detailed installation interference are outside this model. Drag is the aircraft's thrust demand for level flight. Installed thrust, fuel flow, and range require the propulsion and mission models.

@@ -1,6 +1,6 @@
 {
   "csm": "geometry/transport.csm",
-  "csm_sha256": "6ce243d8d271c37a3ff8cdc8788101a2851b432288f4b86097856764daf4705b",
+  "csm_sha256": "4331ded772f5cc644c5afde0ec4bfd767f5f4963dd08223ba38bc452930fd0b4",
   "assumptions": {
     "mtow_kg": 81000,
     "mlw_kg": 69000,

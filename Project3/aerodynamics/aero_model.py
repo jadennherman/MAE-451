@@ -170,7 +170,8 @@ class CleanAero:
         cd["excrescences"] = a.excrescence_fraction * sum(cd.values())
         return cd
 
-    def at_lift(self, mach, altitude_m, cl, cg_pct_mac=25, wing_korn_factor=None):
+    def at_lift(self, mach, altitude_m, cl, cg_pct_mac=25, wing_korn_factor=None,
+                *, include_wing_strips=False):
         """Evaluate a clean trimmed point at prescribed aircraft CL."""
         if not all(isfinite(v) for v in (mach, cl, cg_pct_mac)) or not 0.15 <= mach <= 0.86:
             raise ValueError("Clean model supports finite CL and CG inputs and Mach 0.15–0.86")
@@ -215,7 +216,7 @@ class CleanAero:
         cd_parasite = sum(components.values())
         cd_wave = cd_wave_wing + cd_wave_tail
         cd = cd_parasite + cd_induced + cd_trim + cd_wave
-        return {
+        result = {
             "mach": mach, "altitude_m": altitude_m, "cg_pct_mac": cg_pct_mac,
             "wing_korn_factor": korn, "speed_m_s": speed, "q_pa": q,
             "alpha_deg": alpha, "cl": cl, "wingbody_cl": wing_cl, "tail_cl_local": tail_cl,
@@ -230,6 +231,15 @@ class CleanAero:
             "within_clean_cl_screen": 0 <= cl <= a.clean_cl_screen,
             **{f"cd0_{name}": value for name, value in components.items()},
         }
+        if include_wing_strips:
+            result["wing_strips"] = {
+                "span_fraction": wing.span_fraction,
+                "chord_m": wing.chord,
+                "section_cl": section_cl,
+                "section_cd_wave": wing_wave,
+                "section_mdd": mdd,
+            }
+        return result
 
     def level_flight(self, mach, altitude_m, mass_kg, cg_pct_mac=25, wing_korn_factor=None):
         """Set lift equal to weight and return the drag or along-path thrust demand."""
@@ -274,7 +284,7 @@ def plot_sweep(path, rows, altitude_ft, nominal_mass, clean_cl_screen):
                   ylabel="Drag coefficient (1 count = 0.0001)")
     for ax in (drag_ax, buildup_ax):
         ax.set_xlabel("Mach")
-        ax.axvline(0.78, color="#818992", ls=":", linewidth=1)
+        ax.axvline(0.78, color="#818992", ls=":", linewidth=1, label="Cruise Mach 0.78")
         ax.grid(alpha=0.20)
         ax.legend(fontsize=8, frameon=False)
     fig.suptitle(f"Clean level flight · {altitude_ft:,.0f} ft ISA")
@@ -307,6 +317,9 @@ def main():
     write_csv(args.output_dir / "design_point.csv", design)
     plot_sweep(args.output_dir / "cruise_drag.png", rows, args.altitude_ft, nominal_mass,
                model.a.clean_cl_screen)
+    from Project3.aerodynamics.diagnostic_plots import plot_diagnostics
+    plot_diagnostics(args.output_dir, model, design, altitude, args.altitude_ft, args.cg_pct_mac,
+                     nominal_mass)
     csm = args.csm.resolve()
     provenance = {
         "csm": str(csm.relative_to(DEFAULT_CSM.parents[1]))

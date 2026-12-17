@@ -21,6 +21,14 @@ All cases use ISA, a CG at 25% MAC, and the same CAD geometry. Flight masses are
 
 At 70 t, the supercritical-wing case has 201.5 parasite drag counts, 112.6 untrimmed induced counts, 6.1 incremental trim counts, and 2.5 wave counts. One count is 0.0001 in drag coefficient. Changing only the Korn technology factor from 0.95 to 0.87 adds about 10.7 kN of drag. The lowest predicted sectional drag-divergence Mach shifts from 0.820 to 0.731. These are empirical technology cases. The NACA loft sections in CAD supply geometry and thickness, and no supercritical airfoil has been selected or validated. See *Aerodynamics* (L6–11, slides 25–28).
 
+## Diagnostic plots
+
+- [Drag at fixed lift coefficient](results/fixed_lift_drag.png) shows parasite and wave coefficients versus Mach for lift coefficients of 0.45, 0.55, and 0.65. The two wing technology cases use the same axes.
+- [Spanwise cruise results](results/spanwise_cruise.png) show sectional lift, lift per unit span, local drag-divergence Mach, and sectional wave drag at Mach 0.78 and 70 t. Both technology cases use the same spanwise lift distribution.
+- [Clean drag polar](results/cruise_polar.png) shows the two trimmed polars and lift-to-drag ratios at Mach 0.78. Markers identify the 70 t level-flight point. The parasite-only line displays the existing model value.
+
+The figures reuse the same aero and trim equations as the cruise sweep.
+
 ## How the model works
 
 - **Lift.** ISA supplies density, sound speed, viscosity, and dynamic pressure. Level flight sets total lift equal to weight. Raymer's subsonic finite-wing slope estimates the angle of attack from wing-body lift, with a −1.5° zero-lift assumption, the ESP washout distribution, and an exposed-area and fuselage correction. The angle is relative to the wing root chord. See Raymer, *Aircraft Design: A Conceptual Approach*, pp. 397–400, Eq. 12.6.

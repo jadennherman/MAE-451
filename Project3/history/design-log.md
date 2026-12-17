@@ -35,3 +35,9 @@ ESP 1.29 ships with Python 3.12.10 at `/Users/jadenherman/software/ESP129/Python
 ### Project directories
 
 The [project index](../README.md) records the discipline folders and the working ESP launch location. Market and geometry artifacts moved into their discipline folders. The baseline snapshot stays with the design history.
+
+### First transport weight statement
+
+The [weights model and results](../weights/README.md) implement Raymer §15.3.2 using geometry from pyCAPS. The working CSM now exports reference chord and tank-arm outputs and carries the cabin, baggage, and gear layout inputs. The baseline snapshot captures the original approved exterior. The initial limits are 81 t maximum takeoff, 69 t maximum landing, and 65 t maximum zero fuel. The calculation gives 33.62 t basic empty, 34.69 t operating empty, and 53.03 t zero fuel with 175 passengers. The empty CG is 25.7% MAC. Extreme partial loading gives 0.7–66.2% MAC, which defines the range to be screened by subsequent stability and loading analysis.
+
+The raw operating empty estimate is about 22% below the matched-class aircraft in the comparison study. The discrepancy remains visible in the results. The 21 t usable fuel capacity is a provisional input. At 44.3 t operating empty, 18.34 t passenger payload and an 81 t takeoff limit would leave 18.36 t for usable fuel. [Aircraft Commerce, issue 137, p. 19](https://www.aircraft-commerce.com/wp-content/uploads/aircraft-commerce-docs/General%20Articles/2021/137_FLTOPS.pdf#page=2)

@@ -6,7 +6,7 @@ The project uses one folder per design discipline. ESP defines the aircraft geom
 | --- | --- |
 | [Market and requirements](market-requirements/market-and-requirements.md) | Competitor benchmarks, mission requirements, and performance objectives |
 | [Geometry](geometry/geometry.md) | Working ESP model, geometry notes, and layout drawings |
-| `weights/` | Component weight and center-of-gravity analysis |
+| [Weights](weights/README.md) | Component weight and center-of-gravity analysis |
 | `aerodynamics/` | Aerodynamic and trim models |
 | `propulsion/` | Thrust and fuel-consumption models |
 | `sizing/` | Mission simulation, fuel and takeoff weight closure, and constraint sizing |

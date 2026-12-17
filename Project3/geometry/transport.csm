@@ -22,17 +22,49 @@ despmtr horizontalAR 4.6
 despmtr horizontalTaper 0.35
 despmtr horizontalSweep 32.0
 despmtr horizontalRootX 31.85
+despmtr horizontalRootZ 0.66
 despmtr verticalArea 24.5
 despmtr verticalSpan 6.15
 despmtr verticalTaper 0.32
 despmtr verticalSweep 38.0
 despmtr verticalRootX 30.80
 despmtr verticalRootZ 1.00
+despmtr verticalRootThickness 0.11
 despmtr nacelleX 11.7
 despmtr nacelleY 5.1
 despmtr nacelleZ -2.05
 despmtr nacelleLength 4.30
 despmtr nacelleRadius 1.12
+
+# Stations and dimensions from the preliminary interior and gear layout.
+despmtr noseGearX 4.65
+despmtr mainGearX 19.65
+despmtr noseGearLength 1.95
+despmtr mainGearLength 2.45
+despmtr forwardHoldStart 6.5
+despmtr forwardHoldEnd 13.8
+despmtr aftHoldStart 22.0
+despmtr aftHoldEnd 28.7
+despmtr pressurizedStart 2.25
+despmtr pressurizedEnd 32.95
+despmtr structuralStart 1.1
+despmtr structuralEnd 37.45
+despmtr cockpitX 3.65
+despmtr apuX 37.0
+despmtr wingTankYFraction 0.29
+despmtr tankChordFraction 0.42
+despmtr premiumRows 4
+despmtr premiumSeatsPerRow 4
+despmtr economyRows 26
+despmtr economySeatsPerRow 6
+despmtr economyPartialRowSeats 3
+despmtr premiumFirstRowX 6.36
+despmtr economyFirstRowX 10.10
+despmtr premiumPitch 0.9652
+despmtr economyPitch 0.7874
+despmtr exitGapAfterRow 11
+despmtr exitPitchIncrement 0.24
+despmtr rowSeatDepth 0.34
 
 set fuseRadius fuselageDiameter/2
 set semispan wingSpan/2
@@ -47,6 +79,30 @@ set horizontalTipX horizontalRootX+horizontalHalfSpan*tand(horizontalSweep)+(hor
 set verticalRootChord 2*verticalArea/(verticalSpan*(1+verticalTaper))
 set verticalTipChord verticalTaper*verticalRootChord
 set verticalTipX verticalRootX+verticalSpan*tand(verticalSweep)+(verticalRootChord-verticalTipChord)/4
+
+# Exact integrals over the two straight-taper wing panels.
+set outerPanelSpan semispan-kinkY
+set wingMeanChord (kinkY*(rootChord^2+rootChord*kinkChord+kinkChord^2)+outerPanelSpan*(kinkChord^2+kinkChord*tipChord+tipChord^2))/(3*wingArea/2)
+set wingMeanChordY (kinkY^2*(rootChord+2*kinkChord)/6+kinkY*outerPanelSpan*(kinkChord+tipChord)/2+outerPanelSpan^2*(kinkChord+2*tipChord)/6)/(wingArea/2)
+set wingQuarterX wingRootX+rootChord/4+wingMeanChordY*tand(wingSweep)
+set horizontalQuarterX horizontalRootX+horizontalRootChord/4+horizontalHalfSpan*(1+2*horizontalTaper)/(3*(1+horizontalTaper))*tand(horizontalSweep)
+set verticalQuarterX verticalRootX+verticalRootChord/4+verticalSpan*(1+2*verticalTaper)/(3*(1+verticalTaper))*tand(verticalSweep)
+
+set wingTankY wingTankYFraction*semispan
+ifthen wingTankY le kinkY
+    set wingTankChord rootChord+(kinkChord-rootChord)*wingTankY/kinkY
+else
+    set wingTankChord kinkChord+(tipChord-kinkChord)*(wingTankY-kinkY)/outerPanelSpan
+endif
+set wingTankX wingRootX+rootChord/4+wingTankY*tand(wingSweep)+(tankChordFraction-0.25)*wingTankChord
+set centerTankX wingRootX+tankChordFraction*rootChord
+
+outpmtr wingMeanChord
+outpmtr wingQuarterX
+outpmtr horizontalQuarterX
+outpmtr verticalQuarterX
+outpmtr wingTankX
+outpmtr centerTankX
 
 # Nose, constant-width cabin barrel, and upswept aft body.
 mark
@@ -102,17 +158,17 @@ patbeg side 2
     udprim naca Thickness 0.10
     scale horizontalRootChord
     rotatex 90 0 0
-    translate horizontalRootX 0 0.66
+    translate horizontalRootX 0 horizontalRootZ
     udprim naca Thickness 0.09
     scale horizontalTipChord
     rotatex 90 0 0
-    translate horizontalTipX sign*horizontalHalfSpan 0.66+horizontalHalfSpan*tand(5)
+    translate horizontalTipX sign*horizontalHalfSpan horizontalRootZ+horizontalHalfSpan*tand(5)
     rule
     attribute _name $HorizontalTail
 patend
 
 mark
-udprim naca Thickness 0.11
+udprim naca Thickness verticalRootThickness
 scale verticalRootChord
 translate verticalRootX 0 verticalRootZ
 udprim naca Thickness 0.09

@@ -1,0 +1,43 @@
+{
+  "csm": "geometry/transport.csm",
+  "csm_sha256": "4331ded772f5cc644c5afde0ec4bfd767f5f4963dd08223ba38bc452930fd0b4",
+  "cruise_altitude_ft": 35000,
+  "cruise_mach": 0.78,
+  "cruise_cg_pct_mac": 25,
+  "engine_assumptions": {
+    "takeoff_static_thrust_n": 120640,
+    "continuous_static_thrust_n": 118680,
+    "temperature_break_ratio": 1.035,
+    "lto_thrust_fractions": [
+      0.07,
+      0.3,
+      0.85,
+      1.0
+    ],
+    "lto_fuel_flow_kg_s": [
+      0.09,
+      0.2433333333,
+      0.7083333333,
+      0.859
+    ],
+    "altitude_fuel_coefficient": 6.8249e-07,
+    "fuel_correction_reference_mach": 0.78
+  },
+  "aero_assumptions": {
+    "wing_oswald": 0.8,
+    "tail_oswald": 0.8,
+    "section_lift_efficiency": 0.95,
+    "tail_q_ratio": 0.9,
+    "wingbody_cm_ac": -0.055,
+    "wing_zero_lift_deg": -1.5,
+    "max_thickness_chord_fraction": 0.3,
+    "standard_korn_factor": 0.87,
+    "supercritical_korn_factor": 0.95,
+    "wing_interference": 1.1,
+    "tail_interference": 1.05,
+    "nacelle_interference": 1.3,
+    "pylon_interference": 1.15,
+    "excrescence_fraction": 0.05,
+    "clean_cl_screen": 0.9
+  }
+}

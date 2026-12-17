@@ -8,7 +8,7 @@ The project uses one folder per design discipline. ESP defines the aircraft geom
 | [Geometry](geometry/geometry.md) | Working ESP model, geometry notes, and layout drawings |
 | [Weights](weights/README.md) | Component weight and center-of-gravity analysis |
 | [Aerodynamics](aerodynamics/README.md) | Clean aerodynamic and trim model, transonic drag buildup, and cruise sweep |
-| `propulsion/` | Thrust and fuel-consumption models |
+| [Propulsion](propulsion/README.md) | Turbofan thrust lapse, fuel flow, and cruise thrust matching |
 | `sizing/` | Mission simulation, fuel and takeoff weight closure, and constraint sizing |
 | `trade-studies/` | Configuration comparisons and design selection |
 | [History](history/design-log.md) | Report notes, design decisions, verification, and the accepted geometry snapshot |

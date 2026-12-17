@@ -59,3 +59,11 @@ The [clean aero model](../aerodynamics/README.md) combines ESP geometry, a Rayme
 The cruise sweep was checked at fixed mass and altitude. The induced coefficient varies with the fourth inverse power of Mach because the required lift coefficient varies with the second inverse power of Mach. At 70 t the numerical Mach 0.60 result exceeds the preliminary clean lift-coefficient screen. That point remains in the CSV with its screen flag, and the plots show only points within the screen.
 
 The [aero diagnostic figures](../aerodynamics/README.md#diagnostic-plots) add a fixed-lift Mach sweep, a spanwise cruise view, and a fixed-Mach drag polar using the existing model and assumptions.
+
+### Turbofan thrust and fuel flow
+
+The [propulsion model](../propulsion/README.md) represents two LEAP-1A26-class engines with public sea-level ratings of 120.64 kN takeoff and 118.68 kN maximum continuous per engine. It uses a generic high-bypass lapse correlation for altitude and Mach, a fuel schedule anchored to ICAO emissions test points, and a published altitude correction with a project-specific Mach multiplier. The course basis is *Propulsion* (L12–13, slides 17 and 26–33). The model notes record the detailed sources and limits.
+
+At Mach 0.78, FL350, and 25% MAC, the supercritical-wing model requires 41.30 kN at 70 t. The estimated 47.35 kN of continuous thrust leaves 6.05 kN of margin, with 2,216 kg/h total fuel flow and TSFC of 0.526 lb/(lbf·h). Margin narrows to 3.72 kN at 75 t. The 70 t conventional-wing sensitivity requires 52.02 kN, exceeding the continuous rating by 4.67 kN. These are point-performance estimates with the current drag model and a generic thrust lapse.
+
+The [engine performance figure](../propulsion/results/engine_performance.png) maps twin-engine thrust and TSFC against Mach and pressure altitude at maximum continuous rating. The plotted cruise marker identifies Mach 0.78 and FL350. The matched 70 t cruise value comes from the lower thrust setting required for level flight.

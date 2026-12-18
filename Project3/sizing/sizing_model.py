@@ -32,6 +32,22 @@ class Mission:
     altitude_step_ft: float = 1000
     distance_step_nm: float = 25
     downwash_gradient: float = 0.35
+    passengers: int | None = None
+    alternate_cruise_ft: float = 10_000
+    alternate_cruise_mach: float = 0.42
+
+
+@dataclass(frozen=True)
+class MissionSensitivity:
+    empty_mass_allowance_kg: float = 0
+    clean_drag_factor: float = 1
+    airborne_fuel_flow_factor: float = 1
+
+    def __post_init__(self):
+        if not isfinite(self.empty_mass_allowance_kg) or self.empty_mass_allowance_kg < 0:
+            raise ValueError("Empty mass allowance must be finite and nonnegative")
+        if not all(isfinite(v) and v > 0 for v in (self.clean_drag_factor, self.airborne_fuel_flow_factor)):
+            raise ValueError("Drag and fuel flow factors must be finite and positive")
 
 
 def altitude_steps(profile, step_ft):
@@ -44,10 +60,12 @@ def altitude_steps(profile, step_ft):
 
 
 class MissionModel:
-    def __init__(self, geometry, mission):
+    def __init__(self, geometry, mission, sensitivity=MissionSensitivity(), *, airframe_sizing_mass_kg=None):
         self.aero = CleanAero(geometry)
         self.engine = Turbofan()
         self.m = mission
+        self.sensitivity = sensitivity
+        self.airframe_sizing_mass_kg = airframe_sizing_mass_kg
         self.weights = Assumptions()
         self.geometry = geometry
         o, a = geometry.outputs, self.weights
@@ -56,12 +74,16 @@ class MissionModel:
         if min(self.wing_capacity, self.center_capacity) <= 0:
             raise ValueError("Mission requires positive wing and center usable tank volume")
         self.seats = geometry.premium_seat_x_m + geometry.economy_seat_x_m
-        self.payload_kg = len(self.seats) * a.passengers_kg_each
-        bags = len(self.seats) * a.checked_bags_kg_each
+        count = len(self.seats) if mission.passengers is None else mission.passengers
+        if type(count) is not int or not 0 <= count <= len(self.seats):
+            raise ValueError("Passenger count must be a whole number within the installed seating capacity")
+        self.payload_kg = count * a.passengers_kg_each
+        bags = count * a.checked_bags_kg_each
         holds = (a.forward_hold_kg, a.aft_hold_kg)
         if bags > sum(holds):
-            raise ValueError("Full-passenger baggage exceeds hold mass allowances")
+            raise ValueError("Passenger baggage exceeds hold mass allowances")
         self.payload_moment = ((a.passengers_kg_each - a.checked_bags_kg_each) * sum(self.seats)
+                               * (count / len(self.seats))
                                + bags * sum(x * limit for x, limit in zip(o.baggageHoldX, holds)) / sum(holds))
 
     def neutral_point(self, mach, wing_slope):
@@ -75,15 +97,19 @@ class MissionModel:
     def run(self, takeoff_kg):
         """Fly a trial mass and return the next mass implied by fuel burn."""
         m, o = self.m, self.geometry.outputs
-        mlw = min(self.weights.mlw_kg, takeoff_kg)
-        assumptions = replace(self.weights, mtow_kg=takeoff_kg, mlw_kg=mlw,
+        factors = self.sensitivity
+        sizing_mass = takeoff_kg if self.airframe_sizing_mass_kg is None else self.airframe_sizing_mass_kg
+        mlw = min(self.weights.mlw_kg, sizing_mass)
+        assumptions = replace(self.weights, mtow_kg=sizing_mass, mlw_kg=mlw,
                               mzfw_kg=min(self.weights.mzfw_kg, mlw),
                               usable_fuel_kg=self.wing_capacity + self.center_capacity,
                               center_tank_fraction=self.center_capacity / (self.wing_capacity + self.center_capacity))
         items = estimate_empty(self.geometry, assumptions)
-        oew = sum(item.mass_kg for item in items)
+        raw_oew = sum(item.mass_kg for item in items)
+        oew = raw_oew + factors.empty_mass_allowance_kg
         zero_fuel = oew + self.payload_kg
-        zero_fuel_moment = self.payload_moment + sum(item.moment_kg_m for item in items)
+        empty_moment = sum(item.moment_kg_m for item in items) * (oew / raw_oew)
+        zero_fuel_moment = self.payload_moment + empty_moment
         if takeoff_kg <= zero_fuel:
             raise ValueError("Takeoff mass must exceed estimated zero-fuel mass")
 
@@ -111,7 +137,7 @@ class MissionModel:
 
             def evaluate(trial_mass):
                 aero = self.aero.level_flight(mach, altitude, trial_mass, cg(trial_mass))
-                drag = float(aero["drag_n"])
+                drag = float(aero["drag_n"]) * factors.clean_drag_factor
                 rate = 0.0
                 if dh:
                     rate = target_rate
@@ -128,9 +154,9 @@ class MissionModel:
                 return aero, match, seconds, rate
 
             _, start, first_seconds, _ = evaluate(mass)
-            midpoint_mass = mass - .5 * start.point.fuel_flow_kg_s * first_seconds
+            midpoint_mass = mass - .5 * start.point.fuel_flow_kg_s * factors.airborne_fuel_flow_factor * first_seconds
             aero, match, seconds, rate = evaluate(midpoint_mass)
-            fuel = match.point.fuel_flow_kg_s * seconds
+            fuel = match.point.fuel_flow_kg_s * factors.airborne_fuel_flow_factor * seconds
             mass -= fuel
             time += seconds
             step_distance = seconds * sqrt(speed**2 - rate**2) if dh else distance_m
@@ -145,10 +171,10 @@ class MissionModel:
                 "mass_end_kg": mass, "fuel_burn_kg": fuel, "fuel_remaining_kg": mass - zero_fuel,
                 "cg_pct_mac": cg_pct, "neutral_point_pct_mac": np_pct, "static_margin_pct_mac": np_pct - cg_pct,
                 "cl": aero["cl"], "clean_cl_screen": bool(aero["within_clean_cl_screen"]),
-                "lift_to_drag": aero["lift_to_drag"], "thrust_required_n": match.demand_n,
+                "lift_to_drag": aero["lift_to_drag"] / factors.clean_drag_factor, "thrust_required_n": match.demand_n,
                 "thrust_available_n": match.maximum_n, "thrust_delivered_n": match.point.thrust_n,
                 "extra_descent_drag_n": max(0, match.point.thrust_n - match.demand_n),
-                "fuel_flow_kg_h": match.point.fuel_flow_kg_h,
+                "fuel_flow_kg_h": match.point.fuel_flow_kg_h * factors.airborne_fuel_flow_factor,
             })
 
         def route(label, range_nm, profile):
@@ -159,7 +185,7 @@ class MissionModel:
             cruise_ft, mach = profile[-1]
             altitude = cruise_ft * FT
             toc_drag = float(self.aero.level_flight(mach, altitude, mass, cg(mass))["drag_n"])
-            toc_match = self.engine.match_thrust(mach, altitude, toc_drag)
+            toc_match = self.engine.match_thrust(mach, altitude, toc_drag * factors.clean_drag_factor)
             if toc_match.status != "matched":
                 raise ValueError(f"{label}: {toc_match.status} at cruise entry")
             descent = list(altitude_steps(profile[::-1], m.altitude_step_ft))
@@ -175,12 +201,12 @@ class MissionModel:
             for _ in range(count):
                 fly(f"{label} cruise", altitude, altitude, mach, mach, distance_m=cruise_m / count)
             cruise_end_drag = float(self.aero.level_flight(mach, altitude, mass, cg(mass))["drag_n"])
-            cruise_end = self.engine.match_thrust(mach, altitude, cruise_end_drag)
+            cruise_end = self.engine.match_thrust(mach, altitude, cruise_end_drag * factors.clean_drag_factor)
             if cruise_end.status != "matched":
                 raise ValueError(f"{label}: {cruise_end.status} at cruise exit")
             for step in descent:
                 fly(f"{label} descent", *step)
-            return toc_mass, toc_match.margin_n, cruise_end.point.fuel_flow_kg_h
+            return toc_mass, toc_match.margin_n, cruise_end.point.fuel_flow_kg_h * factors.airborne_fuel_flow_factor
 
         takeoff_flow = self.engine.at_command(.18, 0, 1, rating="takeoff").fuel_flow_kg_s
         takeoff_fuel = takeoff_flow * m.takeoff_min * 60
@@ -192,7 +218,7 @@ class MissionModel:
         primary_time_min = time / 60
         primary_steps = len(rows)
         cruise_reserve = cruise_end_flow * m.reserve_min / 60
-        route("Alternate", m.alternate_nm, ((0, .36), (10_000, .42)))
+        route("Alternate", m.alternate_nm, ((0, .36), (m.alternate_cruise_ft, m.alternate_cruise_mach)))
         alternate_fuel = landing - mass
         idle = self.engine.at_command(0, 0, 0).fuel_flow_kg_s
         taxi_out = idle * m.taxi_out_min * 60
@@ -214,10 +240,12 @@ class MissionModel:
             "primary_steps": primary_steps,
         }, rows
 
-    def close(self):
+    def close(self, *, initial_takeoff_kg=None):
         capacity = self.wing_capacity + self.center_capacity
-        empty = sum(item.mass_kg for item in estimate_empty(self.geometry, self.weights))
-        takeoff = empty + self.payload_kg + capacity
+        takeoff = initial_takeoff_kg
+        if takeoff is None:
+            empty = sum(item.mass_kg for item in estimate_empty(self.geometry, self.weights))
+            takeoff = empty + self.sensitivity.empty_mass_allowance_kg + self.payload_kg + capacity
         iterations = []
         for i in range(1, 31):
             result, rows = self.run(takeoff)

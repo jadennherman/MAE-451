@@ -17,6 +17,21 @@ Run `python3 -m Project3.trade-studies.constraint_analysis` from the repository 
 
 The engine-out path to 35 ft governs the nominal takeoff result. The stretch mission has 54 m of estimated takeoff margin and 40 m of dispatch landing margin at the common 69 t landing check mass. With the adverse high-lift inputs, its takeoff and landing estimates rise to 2,658 m and 1,923 m. At sea-level ISA+15 °C with nominal high lift they rise to 2,783 m and 1,824 m. At 5,000 ft ISA the stretch case also misses the second-segment screen. The 81 t point is a separate field check at the provisional structural takeoff mass. Its long takeoff estimate reflects weak engine-out excess thrust with the gear down, where the simplified airborne distance is especially sensitive to drag and thrust assumptions.
 
+## Denver takeoff check
+
+The Denver sensitivity uses 5,434 ft pressure altitude, dry pavement, zero wind, and zero runway slope. The FAA publishes 12,000 ft for takeoff run, takeoff distance, and accelerate-stop distance on 16L. On 16R/34L it publishes 16,000 ft for all three. The analysis varies takeoff mass at fixed wing area and engine rating, then takes the lower mass limit imposed by available distance and by the 2.4% engine-out second-segment gradient. See *Aircraft Performance* (L4–5, slides 64–73 and 85–87). [FAA Aeronautical Information Publication, KDEN AD 2.13](https://www.faa.gov/air_traffic/publications/atpubs/aip_html/part3_ad_2.0_colorado.html)
+
+| Nominal high lift | ISA | ISA +15 °C |
+| --- | ---: | ---: |
+| Takeoff mass limit on 12,000 ft, runway distance governs | 64.19 t | 63.76 t |
+| Takeoff mass limit on 16,000 ft, engine-out climb governs | 65.18 t | 65.18 t |
+| Engine-out climb at 68.59 t design mission takeoff mass | 1.77% | 1.77% |
+| Engine-out climb at 69.72 t stretch mission takeoff mass | 1.57% | 1.57% |
+
+At 69.72 t, the nominal estimate also exceeds 16,000 ft of runway in both temperature cases. The favorable and adverse high-lift inputs move the ISA+15 °C limit on the long runway from 63.52 to 66.00 t. The identical climb limits across temperatures come from the current engine lapse model. The speed schedule sets the same Mach at a given loading and pressure, and neither case reaches the model’s temperature break. Warmer air still raises true airspeed and increases runway distance. These results are a relative sizing check using the current engine model. Runway-slope effects, net obstacle clearance along the departure track, and comparison to an engine deck or manufacturer takeoff data remain open.
+
+At fixed stretch-mission mass and wing loading, scaling static takeoff thrust with the same lapse correlation gives a minimum \(T/W\) of **0.378** on 16,000 ft at ISA+15 °C, governed by second-segment climb. That is about 129.4 kN per engine, up 7.2% from the baseline. On 12,000 ft the runway screen raises the minimum to **0.393**, or 134.4 kN per engine. These lower bounds precede the departure-specific obstacle check and any changes to engine mass or drag. For a twin, the net one-engine-inoperative path used in the obstacle check reduces the gross climb gradient by 0.8 percentage points. [14 CFR §25.115](https://www.law.cornell.edu/cfr/text/14/25.115) · [FAA AC 120-91A, Airport Obstacle Analysis](https://www.faa.gov/documentLibrary/media/Advisory_Circular/AC_120-91A.pdf)
+
 ## Constraint models
 
 - **Cruise.** At Mach 0.78 and FL350, the clean model uses each mission’s top-of-climb mass fraction and first cruise-step CG. The code converts drag to required static takeoff thrust using the Mattingly lapse and the continuous-to-takeoff rating ratio. The plot shows the more demanding of the two cruise curves. See *Aircraft Performance* (L4–5, slides 78–80) and *Propulsion* (L12–13, slides 27–33).
@@ -31,3 +46,38 @@ The engine-out path to 35 ft governs the nominal takeoff result. The stretch mis
 | Adverse | 1.8 | 2.2 | 0.030 |
 
 The lift assumptions lie within published jet-transport conceptual ranges. The drag increments, effective braking, and lift on the ground are project assumptions. The favorable and adverse cases combine uncertainty in lift and takeoff drag. Detailed flap performance and manufacturer planning-chart calibration are still open. [Scholz, *Aircraft Design*, Table 5.1](https://www.fzt.haw-hamburg.de/pers/Scholz/HOOU/AircraftDesign_5_PreliminarySizing.pdf#page=5)
+
+## Matched-route fuel trades
+
+Run `python3 -m Project3.trade-studies.fuel_trade` from the repository root with ESP Python. The script writes [route comparisons](results/fuel/route_benchmarks.csv), [mass and performance sensitivities](results/fuel/sensitivity.csv), [cruise cases](results/fuel/cruise_sweep.csv), [wing cases](results/fuel/wing_sweep.csv), the [trade figure](results/fuel/fuel_trades.png), and an [input record](results/fuel/inputs.json). See *Trade Studies* (L18, slides 6–10, PDF pp. 25–29) and *Weight Closure & Sizing* (L14–15, slides 22–27 and 36).
+
+### Comparison basis
+
+The comparison uses 150 passengers at the project's 104.8 kg per passenger, or 15.72 t including bags, with the occupied load spread across the 175-seat cabin. Flights use the published equivalent still-air distances, so the model applies no second wind correction. It retains the published 20-minute taxi out, 10-minute taxi in, two engines at taxi idle, route-specific alternate distances, and 45-minute cruise reserve. The modeled alternates use a short FL060/Mach 0.38 profile. The project uses a fixed primary cruise altitude and Mach per run, while the published comparisons use long-range cruise and optimized altitude profiles. Block time accompanies fuel to show that profile difference. Each wing's closed 3,500 nmi takeoff mass sets its Raymer structural sizing input for the shorter missions. The airframe empty mass and empty CG are therefore fixed across routes for a given wing and empty-mass allowance. [Aircraft Commerce, issue 137, pp. 19–23](https://www.aircraft-commerce.com/wp-content/uploads/aircraft-commerce-docs/General%20Articles/2021/137_FLTOPS.pdf#page=4)
+
+Block fuel is the primary trip fuel plus taxi-out and taxi-in fuel. Reserves contribute to takeoff and flight mass and are accounted for separately as ramp fuel. The reported gallons use the source's 6.55 lb/US gal conversion. The tank-capacity calculation retains its separate 800 kg/m³ density assumption. The available-seat distances use 175 installed seats for our aircraft and 160 in each published comparison cabin. The primary objective compares total gate-to-gate fuel at the matched carried payload. On BOS–MIA the A320neo's 2,115 US gal sets the 5% target at 2,009.25 US gal. [Aircraft Commerce, issue 137, pp. 19, 21, and 23](https://www.aircraft-commerce.com/wp-content/uploads/aircraft-commerce-docs/General%20Articles/2021/137_FLTOPS.pdf#page=6)
+
+### Fuel and cruise results
+
+| BOS–MIA case | Block fuel (US gal) | Savings vs. A320neo |
+| --- | ---: | ---: |
+| Baseline, 33.55 t operating empty mass | 1,945 | 8.05% |
+| Add 5 t of operating empty mass | 2,023 | 4.36% |
+| 44.3 t operating empty mass | 2,124 | −0.44% |
+| Clean drag +5% | 2,021 | 4.47% |
+| Airborne TSFC +5% | 2,039 | 3.61% |
+| 44.3 t operating empty mass, drag and TSFC both +5% | 2,318 | −9.61% |
+
+The fixed-geometry baseline clears the goal by about 65 US gal, but each upward perturbation shown is enough to miss it. At the incumbent-scale empty mass, the modeled fuel saving disappears. The short and long route checks show nominal savings of 10.1% on BOS–CVG and 9.1% on BOS–SEA, also using the 33.55 t empty estimate.
+
+The lowest fuel in the cruise grid is **1,941 US gal at Mach 0.76 and FL320**, versus 1,945 US gal at Mach 0.78 and FL350. Block time increases from 213.2 to 214.8 minutes. Among runs at or below the A320neo's 208-minute block time, Mach 0.80 at FL320 gives **1,958 US gal in 207.5 minutes**. The speed and altitude sweep yields small fuel differences compared with the empty-mass, drag, and TSFC sensitivities.
+
+### Wing results
+
+Of the 25 ESP planforms, four pass the nominal 3,300 nmi performance screens. The **126 m², AR 10.17** baseline has the lowest BOS–MIA block fuel of those four, and it is the only sampled planform that also passes the 3,500 nmi screens. The unrestricted fuel minimum in the grid is **1,905 US gal** at **114 m² and AR 10.8**. For the 3,300 nmi design mission that wing needs 0.31 t more fuel than its tank ceiling allows, and its estimated dispatch landing distance is 1,888 m at 69 t. A smaller wing improves the comparison-route fuel result in this neighborhood at the expense of performance on the design mission.
+
+### Trade assumptions
+
+- **Mass, drag, and TSFC.** The empty-mass allowance acts at the calculated empty CG. Each case recloses the route with the same structural sizing inputs. The 44.3 t case adds the difference between that benchmark and the baseline's design-sized operating empty mass. The clean-drag sensitivity scales total clean drag by ±5%. The TSFC sensitivity scales airborne fuel flow by ±5% at matched thrust, including the alternate and cruise reserve. Taxi and the timed takeoff fuel allowance retain their baseline flows. The combined case applies both penalties using the benchmark-derived empty-mass allowance.
+- **Cruise.** The grid varies Mach 0.76–0.80 and pressure altitude FL300–FL380. Each point closes at its own mission mass and keeps the climb, descent, and time penalties. The 3300 nmi and 3500 nmi design missions retain the Mach 0.78/FL350 requirement for the wing sweep. The 208-minute A320neo benchmark gives a reference for the time trade, with no added schedule constraint.
+- **Wing.** Each area and aspect ratio pair sets span by \(b=\sqrt{AR\,S}\). Root and tip chords scale with \(S/b\), preserving the relative taper and kink location. ESP rebuilds the wing and its tanks with the existing spar planes. The center tank station and dimensions, fuselage, empennage, sweep, thickness ratios, and engine ratings remain fixed. The script closes BOS–MIA and both full-payload design ranges for each configuration. It checks tank capacity, span, clean lift, static stability, and nominal dry sea-level runway and engine-out performance at the resulting design weights. The landing check uses the provisional 69 t design landing mass. The wing sweep screens a fixed-engine family with common high-lift assumptions. Detailed flap design, pylon and gear installation checks, structural sizing, and actual usable tank volume remain open.

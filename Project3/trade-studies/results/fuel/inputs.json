@@ -1,0 +1,56 @@
+{
+  "csm_sha256": "d040d032bdbb1ec1a461e92b5351ac093b2d3c621f4283370a1669a04f970814",
+  "primary_mission": {
+    "range_nm": 1272,
+    "alternate_nm": 47,
+    "reserve_min": 45,
+    "cruise_mach": 0.78,
+    "cruise_ft": 35000,
+    "taxi_out_min": 20,
+    "taxi_in_min": 10,
+    "takeoff_min": 1,
+    "climb_fpm": 1500,
+    "descent_fpm": 1500,
+    "altitude_step_ft": 1000,
+    "distance_step_nm": 25,
+    "downwash_gradient": 0.35,
+    "passengers": 150,
+    "alternate_cruise_ft": 6000,
+    "alternate_cruise_mach": 0.38
+  },
+  "benchmarks": [
+    {
+      "route": "BOS\u2013CVG",
+      "distance_nm": 831,
+      "alternate_nm": 57,
+      "a320neo_us_gal": 1454,
+      "b737_8_us_gal": 1500,
+      "a320neo_block_min": 150,
+      "b737_8_block_min": 156
+    },
+    {
+      "route": "BOS\u2013MIA",
+      "distance_nm": 1272,
+      "alternate_nm": 47,
+      "a320neo_us_gal": 2115,
+      "b737_8_us_gal": 2154,
+      "a320neo_block_min": 208,
+      "b737_8_block_min": 213
+    },
+    {
+      "route": "BOS\u2013SEA",
+      "distance_nm": 2517,
+      "alternate_nm": 64,
+      "a320neo_us_gal": 4182,
+      "b737_8_us_gal": 4218,
+      "a320neo_block_min": 376,
+      "b737_8_block_min": 379
+    }
+  ],
+  "kg_per_us_gal": 2.9710300235,
+  "fuel_goal_bos_mia_us_gal": 2009.25,
+  "benchmark_operating_empty_mass_kg": 44300,
+  "span_limit_m": 35.9664,
+  "baseline_airframe_sizing_mass_kg": 69719.83875333874,
+  "baseline_operating_empty_mass_kg": 33549.28831548861
+}

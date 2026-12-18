@@ -84,7 +84,7 @@ class Geometry:
     economy_seat_x_m: tuple
 
 
-def read_geometry(csm_path=DEFAULT_CSM):
+def read_geometry(csm_path=DEFAULT_CSM, *, design_overrides=None):
     """Read the working CSM through pyCAPS. Keep only numeric data after close."""
     import numpy as np
     import pyCAPS
@@ -95,6 +95,9 @@ def read_geometry(csm_path=DEFAULT_CSM):
                                 capsFile=str(Path(csm_path).resolve()), outLevel=0)
         try:
             geometry = problem.geometry
+            if design_overrides:
+                for name, value in design_overrides.items():
+                    geometry.despmtr[name].value = value
             for flag in ("showCabin", "showBaggage", "showFuelTanks", "showExtendedGear", "showGearBays"):
                 geometry.cfgpmtr[flag].value = 0
             bodies, units = geometry.bodies()

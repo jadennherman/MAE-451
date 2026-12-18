@@ -115,7 +115,8 @@ despmtr wingFrontSpar 0.18
 despmtr wingRearSpar 0.69
 despmtr centerTankLength 2.36
 despmtr centerTankWidth 3.08
-despmtr centerTankHeight 0.50
+# The top at z = -0.465 m leaves 25 mm below the modeled cabin-floor underside.
+despmtr centerTankHeight 0.745
 despmtr centerTankBottomZ -1.21
 
 set fuseRadius fuselageDiameter/2

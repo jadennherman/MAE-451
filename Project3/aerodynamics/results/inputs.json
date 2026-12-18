@@ -1,6 +1,6 @@
 {
   "csm": "geometry/transport.csm",
-  "csm_sha256": "4331ded772f5cc644c5afde0ec4bfd767f5f4963dd08223ba38bc452930fd0b4",
+  "csm_sha256": "d040d032bdbb1ec1a461e92b5351ac093b2d3c621f4283370a1669a04f970814",
   "isa_altitude_ft": 35000,
   "cg_pct_mac": 25.0,
   "mass_cases_kg": [

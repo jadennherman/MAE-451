@@ -1,23 +1,23 @@
 # Mission, weight closure, and sizing
 
-From the repository root with the ESP Python interpreter selected, run `python3 -m Project3.sizing.sizing_model`. The run writes the [summary](results/summary.json), [closure iterations](results/closure_iterations.csv), [mission trajectory](results/mission.csv), [fuel and stability figure](results/mission.png), and [inputs](results/inputs.json). Use `--csm` to evaluate a compatible ESP geometry. For the stretch case, use `--range-nm 3500 --output-dir /tmp/mae451-3500nm`.
+From the repository root with the ESP Python interpreter selected, run `python3 -m Project3.sizing.sizing_model`. The run writes the [summary](results/summary.json), [closure iterations](results/closure_iterations.csv), [mission trajectory](results/mission.csv), [fuel and stability figure](results/mission.png), and [inputs](results/inputs.json). Use `--csm` to evaluate a compatible ESP geometry. The [stretch-case results](results/stretch/summary.json) use `--range-nm 3500 --output-dir Project3/sizing/results/stretch`.
 
 ## Fixed-geometry results
 
 | Quantity | 3,300 nmi design mission | 3,500 nmi stretch case |
 | --- | ---: | ---: |
-| Operating empty mass | 33.39 t | 33.54 t |
+| Operating empty mass | 33.41 t | 33.55 t |
 | Passenger payload | 18.34 t | 18.34 t |
-| Takeoff mass | 68.58 t | 69.71 t |
-| Top-of-climb mass | 67.25 t | 68.34 t |
-| Primary landing mass | 53.69 t | 53.84 t |
+| Takeoff mass | 68.59 t | 69.72 t |
+| Top-of-climb mass | 67.26 t | 68.35 t |
+| Primary landing mass | 53.70 t | 53.85 t |
 | Primary trip fuel | 14.89 t | 15.87 t |
-| Required ramp fuel | 17.06 t | 18.04 t |
-| Margin to CAD usable-fuel upper bound | +0.48 t | −0.50 t |
-| Top-of-climb continuous thrust margin | +8.05 kN | +7.54 kN |
-| Minimum preliminary primary static margin | 32.1% MAC | 32.0% MAC |
+| Required ramp fuel | 17.06 t | 18.05 t |
+| Margin to CAD usable-fuel upper bound | +1.91 t | +0.92 t |
+| Top-of-climb continuous thrust margin | +8.04 kN | +7.53 kN |
+| Minimum preliminary primary static margin | 32.2% MAC | 32.1% MAC |
 
-The geometry has 22.05 m³ of gross tank volume. At 800 kg/m³, the 100 kg trapped-fuel allowance leaves an upper bound of 17.54 t usable. The design case requires 21.45 m³ including trapped fuel, equivalent to about 97% of the CAD tank volume. The stretch case requires 22.68 m³ and exceeds the gross tank volume by 0.63 m³. The CAD upper bound precedes unusable volume deductions for expansion space and internal structure. The nominal result is also sensitive to the low Raymer operating empty estimate already flagged in the [design log](../history/design-log.md#first-transport-weight-statement). The design point gives 5.34 kN/m² wing loading and 0.359 static takeoff thrust-to-weight ratio. These are sizing outputs for this geometry and mission mass. The provisional takeoff, landing, and zero-fuel mass limits are checked separately.
+The [taller center tank](../geometry/geometry.md#internal-arrangement-and-ground-clearance) increases gross volume from 22.05 to 23.83 m³. At 800 kg/m³, the 100 kg trapped-fuel allowance leaves an upper bound of 18.97 t usable. The design case requires 21.45 m³ including trapped fuel. The stretch case requires 22.68 m³ and leaves 1.15 m³, about 4.8% of gross volume, for further deductions such as expansion space and internal structure. Both results are sensitive to the low Raymer operating empty estimate flagged in the [design log](../history/design-log.md#first-transport-weight-statement). The design point gives 5.34 kN/m² wing loading and 0.359 static takeoff thrust-to-weight ratio. The provisional takeoff, landing, and zero-fuel mass limits are checked separately.
 
 ## Mission and closure equations
 

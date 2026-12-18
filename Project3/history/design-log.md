@@ -73,3 +73,15 @@ The [engine performance figure](../propulsion/results/engine_performance.png) ma
 The [sizing model](../sizing/README.md) iterates Raymer operating empty mass against the simulated fuel needed for the primary route, 100 nmi alternate, 45-minute cruise reserve, and taxi. At 3,300 nmi and 18.34 t payload, the current geometry closes at 68.58 t takeoff mass with 17.06 t ramp fuel. The 17.54 t capacity ceiling after the trapped-fuel allowance leaves 0.48 t before further volume deductions. At 3,500 nmi the closure asks for 18.04 t ramp fuel, exceeding that ceiling by 0.50 t. The weight inputs remain preliminary, particularly the low predicted operating empty mass. See *Weight Closure & Sizing* (L14–15, slides 22–27 and 30–36).
 
 The [primary mission plot](../sizing/results/mission.png) tracks fuel, CG, and preliminary longitudinal static margin. The full-payload CG travels from approximately 34.4 to 37.4% MAC across the sampled trajectory, and the minimum predicted margin is 32.1% MAC. The estimate includes wing-body and tail lift slopes with an assumed downwash gradient of 0.35. A separate fuselage pitching-moment slope and elevator authority remain unmodeled. See *Stability, Control & Empennage Design* (L19, slides 8–9 and 19–21).
+
+## December 18, 2026
+
+### Center tank enlargement for 3,500 nmi
+
+Raised the center tank height from 0.500 to 0.745 m at the same station, footprint, and bottom elevation. ESP measured 5.42 m³ in the center tank, an increase of 1.78 m³. The full volume fits inside the fuselage and clears the modeled floor, holds, and gear bays. Comparison with the prior CSM found identical exterior wetted areas and centroid stations, wing tank volumes, and baggage geometry.
+
+The [3,500 nmi closure](../sizing/results/stretch/summary.json) now gives 69.72 t at takeoff and 18.05 t ramp fuel, leaving 0.92 t below the 18.97 t usable upper bound. The [3,300 nmi closure](../sizing/results/summary.json) uses 17.06 t at the ramp and leaves 1.91 t below the same bound. The stretch case leaves 1.15 m³ for further volume deductions. Structural installation and expansion space remain preliminary. See *Weight Closure & Sizing* (L14–15, slides 30–35).
+
+### Thrust and wing loading constraints
+
+The [matching diagram](../trade-studies/README.md) screens both closed missions for cruise thrust, takeoff field, second-segment engine-out climb, and dispatch landing at 69 t. The 3,500 nmi mission passes the nominal sea-level ISA screen at 5.43 kN/m² and 0.353 static takeoff thrust-to-weight. The estimates are 2,246 m takeoff, 4.22% second-segment climb, and 1,760 m landing. The adverse high-lift case and the nominal ISA+15 °C case exceed takeoff and landing field targets. The separate provisional 81 t takeoff check exceeds the runway target and falls below 2.4% climb. The estimates use assumed flap lift and drag, fixed dry braking performance, and preliminary takeoff speed schedules. See *Trade Studies* (L18, slides 5–6) and *Aircraft Performance* (L4–5, slides 64–77 and 85–87).

@@ -1,0 +1,120 @@
+{
+  "csm_sha256": "d040d032bdbb1ec1a461e92b5351ac093b2d3c621f4283370a1669a04f970814",
+  "missions": [
+    {
+      "name": "3300_nmi",
+      "takeoff_kg": 68591.08369738872,
+      "cruise_mass_fraction": 0.9806595605549269,
+      "cruise_cg_pct_mac": 35.77226438797768,
+      "cruise_mach": 0.78,
+      "cruise_altitude_m": 10668.0
+    },
+    {
+      "name": "3500_nmi",
+      "takeoff_kg": 69719.8212745977,
+      "cruise_mass_fraction": 0.9803793903036205,
+      "cruise_cg_pct_mac": 34.8386866980568,
+      "cruise_mach": 0.78,
+      "cruise_altitude_m": 10668.0
+    }
+  ],
+  "reference_wing_area_m2": 126.0,
+  "reference_wing_aspect_ratio": 10.17174603174603,
+  "aero_assumptions": {
+    "wing_oswald": 0.8,
+    "tail_oswald": 0.8,
+    "section_lift_efficiency": 0.95,
+    "tail_q_ratio": 0.9,
+    "wingbody_cm_ac": -0.055,
+    "wing_zero_lift_deg": -1.5,
+    "max_thickness_chord_fraction": 0.3,
+    "standard_korn_factor": 0.87,
+    "supercritical_korn_factor": 0.95,
+    "wing_interference": 1.1,
+    "tail_interference": 1.05,
+    "nacelle_interference": 1.3,
+    "pylon_interference": 1.15,
+    "excrescence_fraction": 0.05,
+    "clean_cl_screen": 0.9
+  },
+  "engine_assumptions": {
+    "takeoff_static_thrust_n": 120640,
+    "continuous_static_thrust_n": 118680,
+    "temperature_break_ratio": 1.035,
+    "lto_thrust_fractions": [
+      0.07,
+      0.3,
+      0.85,
+      1.0
+    ],
+    "lto_fuel_flow_kg_s": [
+      0.09,
+      0.2433333333,
+      0.7083333333,
+      0.859
+    ],
+    "altitude_fuel_coefficient": 6.8249e-07,
+    "fuel_correction_reference_mach": 0.78
+  },
+  "field_assumptions": {
+    "takeoff_limit_m": 2300,
+    "landing_limit_m": 1800,
+    "dispatch_landing_fraction": 0.6,
+    "second_segment_gradient": 0.024,
+    "rolling_friction": 0.02,
+    "braking_friction": 0.38,
+    "takeoff_ground_cl": 0.65,
+    "spoilers_ground_cl": 0.15,
+    "gear_cd": 0.018,
+    "oei_cd": 0.01,
+    "landing_flap_cd": 0.05,
+    "takeoff_oswald": 0.75,
+    "landing_oswald": 0.72,
+    "ground_induced_factor": 0.6,
+    "rotation_allowance_s": 2,
+    "rejection_allowance_s": 2,
+    "failure_to_decision_speed_m_s": 1.5433333333333332,
+    "landing_brake_delay_s": 1,
+    "landing_flare_load_factor": 1.15,
+    "ground_steps": 160,
+    "decision_speed_samples": 25
+  },
+  "high_lift_cases": {
+    "favorable": {
+      "takeoff_cl_max": 2.2,
+      "landing_cl_max": 2.8,
+      "takeoff_flap_cd": 0.014
+    },
+    "nominal": {
+      "takeoff_cl_max": 2.0,
+      "landing_cl_max": 2.5,
+      "takeoff_flap_cd": 0.022
+    },
+    "adverse": {
+      "takeoff_cl_max": 1.8,
+      "landing_cl_max": 2.2,
+      "takeoff_flap_cd": 0.03
+    }
+  },
+  "fields": {
+    "sea_level_isa": {
+      "altitude_ft": 0,
+      "delta_isa_k": 0
+    },
+    "sea_level_isa_plus_15": {
+      "altitude_ft": 0,
+      "delta_isa_k": 15
+    },
+    "5000_ft_isa": {
+      "altitude_ft": 5000,
+      "delta_isa_k": 0
+    }
+  },
+  "landing_check_mass_kg": 69000,
+  "clean_cd0_at_mach_0_20_sea_level": 0.019716643597004854,
+  "governing_landing_limits_n_m2": {
+    "favorable": 6161.216555116796,
+    "nominal": 5511.5688110211595,
+    "adverse": 4861.891556058926
+  }
+}

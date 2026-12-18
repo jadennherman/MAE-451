@@ -6,18 +6,18 @@ From the repository root with the ESP Python interpreter selected, run `python3 
 
 | Quantity | 3,300 nmi design mission | 3,500 nmi stretch case |
 | --- | ---: | ---: |
-| Operating empty mass | 33.41 t | 33.55 t |
+| Operating empty mass | 33.38 t | 33.53 t |
 | Passenger payload | 18.34 t | 18.34 t |
-| Takeoff mass | 68.59 t | 69.72 t |
-| Top-of-climb mass | 67.26 t | 68.35 t |
-| Primary landing mass | 53.70 t | 53.85 t |
-| Primary trip fuel | 14.89 t | 15.87 t |
-| Required ramp fuel | 17.06 t | 18.05 t |
-| Margin to CAD usable-fuel upper bound | +1.91 t | +0.92 t |
-| Top-of-climb continuous thrust margin | +8.04 kN | +7.53 kN |
-| Minimum preliminary primary static margin | 32.2% MAC | 32.1% MAC |
+| Takeoff mass | 68.47 t | 69.60 t |
+| Top-of-climb mass | 67.16 t | 68.25 t |
+| Primary landing mass | 53.67 t | 53.82 t |
+| Primary trip fuel | 14.80 t | 15.78 t |
+| Required ramp fuel | 16.97 t | 17.95 t |
+| Margin to CAD usable-fuel upper bound | +1.51 t | +0.53 t |
+| Top-of-climb continuous thrust margin | +8.29 kN | +7.79 kN |
+| Minimum preliminary primary static margin | 33.0% MAC | 32.9% MAC |
 
-The [taller center tank](../geometry/geometry.md#internal-arrangement-and-ground-clearance) increases gross volume from 22.05 to 23.83 m³. At 800 kg/m³, the 100 kg trapped-fuel allowance leaves an upper bound of 18.97 t usable. The design case requires 21.45 m³ including trapped fuel. The stretch case requires 22.68 m³ and leaves 1.15 m³, about 4.8% of gross volume, for further deductions such as expansion space and internal structure. Both results are sensitive to the low Raymer operating empty estimate flagged in the [design log](../history/design-log.md#first-transport-weight-statement). The design point gives 5.34 kN/m² wing loading and 0.359 static takeoff thrust-to-weight ratio. The provisional takeoff, landing, and zero-fuel mass limits are checked separately.
+The [selected wing and center tank](../geometry/geometry.md#internal-arrangement-and-ground-clearance) give 23.22 m³ gross tank volume. At 800 kg/m³, the 100 kg trapped-fuel allowance leaves an upper bound of 18.48 t usable. The design case requires 21.33 m³ including trapped fuel. The stretch case requires 22.56 m³ and leaves 0.66 m³, or 2.84% of gross volume, for further deductions such as expansion space and internal structure. Both results are sensitive to the low Raymer operating empty estimate flagged in the [design log](../history/design-log.md#first-transport-weight-statement). The design point gives 5.41 kN/m² wing loading and 0.359 static takeoff thrust-to-weight ratio. The provisional takeoff, landing, and zero-fuel mass limits are checked separately.
 
 ## Mission and closure equations
 
@@ -31,6 +31,6 @@ The design mission uses full seating, ISA and still air, a one-minute takeoff fu
 
 The full-payload CG sums Raymer operating items, occupied seats, baggage apportioned by hold allowance, and remaining fuel. Fuel burns from the center tank first, then from the wings. The neutral point comes from the wing-body and tail lift-curve slopes weighted by their quarter-chord stations. The tail contribution is scaled by dynamic pressure ratio, tail-to-wing area ratio, and `1 − dε/dα`, with `dε/dα = 0.35` as a preliminary constant. Static margin is `(neutral point − CG) / MAC`. See *Stability, Control & Empennage Design* (L19, slides 8–9 and 19–21).
 
-The design mission has a sampled midpoint CG of 34.4–37.4% MAC. The estimated minimum margin is positive for that loading trajectory. This estimate uses the wing quarter chord for the wing-body aerodynamic center and omits a separate destabilizing fuselage pitching-moment slope, propulsion moments, and elevator authority. The reported margin applies to the modeled full-payload mission and may overstate stability. The [loading envelope](../weights/results/cg_envelope.png) includes extreme loading cases beyond this trajectory.
+The design mission has a sampled midpoint CG of 34.3–37.9% MAC. The estimated minimum margin is positive for that loading trajectory. This estimate uses the wing quarter chord for the wing-body aerodynamic center and omits a separate destabilizing fuselage pitching-moment slope, propulsion moments, and elevator authority. The reported margin applies to the modeled full-payload mission and may overstate stability. The [loading envelope](../weights/results/cg_envelope.png) includes extreme loading cases beyond this trajectory.
 
 The [fuel trade study](../trade-studies/README.md#matched-route-fuel-trades) uses the same mission solver with a reduced passenger count, route-specific alternate distance, and a short alternate cruise profile. It holds the Raymer structural sizing mass at the closed stretch-mission value when flying shorter routes with the same airframe. An optional sensitivity input adds operating mass at the existing empty CG, scales clean-airframe drag, or scales airborne fuel flow at matched thrust. The default design-mission inputs use full seating and unit drag and fuel-flow factors.

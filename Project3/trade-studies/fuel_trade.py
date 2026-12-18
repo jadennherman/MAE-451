@@ -13,7 +13,7 @@ from Project3.aerodynamics.aero_model import FT, G0, write_csv
 from Project3.sizing.sizing_model import Mission, MissionModel, MissionSensitivity
 from Project3.weights.weights_model import DEFAULT_CSM, estimate_empty, read_geometry
 
-from .constraint_analysis import ConstraintModel, FIELDS, HIGH_LIFT
+from .constraint_analysis import ConstraintModel, FieldAssumptions, FIELDS, HIGH_LIFT
 
 
 KG_PER_US_GAL = 6.55 * 0.45359237
@@ -44,6 +44,7 @@ BENCHMARKS = (
 )
 PRIMARY = BENCHMARKS[1]
 FUEL_TARGET = PRIMARY.a320neo_us_gal * (1 - TARGET_SAVING)
+TRADE_REFERENCE_CSM = DEFAULT_CSM.parents[1] / "history" / "transport-126m2.csm"
 
 
 def close_mission(geometry, mission, sensitivity=MissionSensitivity(), *, airframe_mass=None):
@@ -153,52 +154,64 @@ def cruise_sweep(geometry, airframe_mass):
             yield {**row, **block_metrics(PRIMARY, model, summary)}
 
 
+def wing_case(baseline, area, ar, *, csm_path=TRADE_REFERENCE_CSM):
+    d = baseline.design
+    baseline_ar = d.wingSpan**2 / d.wingArea
+    span = sqrt(area * ar)
+    chord_scale = (area / d.wingArea) / (span / d.wingSpan)
+    root, tip = d.rootChord * chord_scale, d.tipChord * chord_scale
+    is_baseline = area == d.wingArea and ar == baseline_ar
+    overrides = {"wingArea": area, "wingSpan": span, "rootChord": root, "tipChord": tip,
+                 "tankChordFraction": (baseline.outputs.centerTankX - d.wingRootX) / root}
+    geometry = baseline if is_baseline else read_geometry(csm_path, design_overrides=overrides)
+    assert abs(geometry.design.wingSpan - span) < 1e-8 and abs(geometry.design.wingArea - area) < 1e-8
+    assert abs(geometry.outputs.centerTankX - baseline.outputs.centerTankX) < 1e-8
+    row = {
+        "wing_area_m2": area, "aspect_ratio": ar, "wing_span_m": span, "baseline": is_baseline,
+        "root_chord_m": root, "tip_chord_m": tip, "center_tank_chord_fraction": overrides["tankChordFraction"],
+        "gross_wing_tanks_m3": geometry.outputs.grossWingTankVolume,
+        "gross_center_tank_m3": geometry.outputs.grossCenterTankVolume,
+    }
+    airframe_mass = None
+    for distance in (3500, 3300):
+        prefix = f"design_{distance}_"
+        try:
+            model, summary = close_mission(geometry, Mission(range_nm=distance), airframe_mass=airframe_mass)
+            if distance == 3500:
+                airframe_mass = summary["takeoff_mass_kg"]
+            metrics = runway_screen(model, summary)
+            failures = failed_screens(metrics, span=span)
+            row.update({prefix + k: v for k, v in metrics.items()})
+            row.update({prefix + "takeoff_mass_kg": summary["takeoff_mass_kg"],
+                        prefix + "required_ramp_fuel_kg": summary["required_ramp_fuel_kg"],
+                        prefix + "status": ", ".join(failures) if failures else "passes"})
+        except (ValueError, RuntimeError) as error:
+            row[prefix + "status"] = str(error)
+    row["bos_mia_status"] = "no stretch-mission structural sizing mass"
+    if airframe_mass is not None:
+        try:
+            model, summary = close_mission(geometry, PRIMARY.mission(), airframe_mass=airframe_mass)
+            metrics = block_metrics(PRIMARY, model, summary)
+            row.update({"bos_mia_status": "closed", **{f"bos_mia_{k}": v for k, v in metrics.items()}})
+            if not summary["primary_clean_cl_screen"] or not summary["alternate_clean_cl_screen"]:
+                row["bos_mia_status"] = "outside clean lift screen"
+        except (ValueError, RuntimeError) as error:
+            row["bos_mia_status"] = str(error)
+    return row
+
+
 def wing_sweep(baseline):
     d = baseline.design
     baseline_ar = d.wingSpan**2 / d.wingArea
     for area in (114, 120, d.wingArea, 132, 138):
         for ar in (8.6, 9.3, 9.8, baseline_ar, 10.8):
-            span = sqrt(area * ar)
-            chord_scale = (area / d.wingArea) / (span / d.wingSpan)
-            root, tip = d.rootChord * chord_scale, d.tipChord * chord_scale
-            is_baseline = area == d.wingArea and ar == baseline_ar
-            overrides = {"wingArea": area, "wingSpan": span, "rootChord": root, "tipChord": tip,
-                         "tankChordFraction": (baseline.outputs.centerTankX - d.wingRootX) / root}
-            geometry = baseline if is_baseline else read_geometry(design_overrides=overrides)
-            assert abs(geometry.design.wingSpan - span) < 1e-8 and abs(geometry.design.wingArea - area) < 1e-8
-            assert abs(geometry.outputs.centerTankX - baseline.outputs.centerTankX) < 1e-8
-            row = {
-                "wing_area_m2": area, "aspect_ratio": ar, "wing_span_m": span, "baseline": is_baseline,
-                "root_chord_m": root, "tip_chord_m": tip, "center_tank_chord_fraction": overrides["tankChordFraction"],
-                "gross_wing_tanks_m3": geometry.outputs.grossWingTankVolume,
-                "gross_center_tank_m3": geometry.outputs.grossCenterTankVolume,
-            }
-            airframe_mass = None
-            for distance in (3500, 3300):
-                prefix = f"design_{distance}_"
-                try:
-                    model, summary = close_mission(geometry, Mission(range_nm=distance), airframe_mass=airframe_mass)
-                    if distance == 3500:
-                        airframe_mass = summary["takeoff_mass_kg"]
-                    metrics = runway_screen(model, summary)
-                    failures = failed_screens(metrics, span=span)
-                    row.update({prefix + k: v for k, v in metrics.items()})
-                    row.update({prefix + "takeoff_mass_kg": summary["takeoff_mass_kg"],
-                                prefix + "required_ramp_fuel_kg": summary["required_ramp_fuel_kg"],
-                                prefix + "status": ", ".join(failures) if failures else "passes"})
-                except (ValueError, RuntimeError) as error:
-                    row[prefix + "status"] = str(error)
-            row["bos_mia_status"] = "no stretch-mission structural sizing mass"
-            if airframe_mass is not None:
-                try:
-                    model, summary = close_mission(geometry, PRIMARY.mission(), airframe_mass=airframe_mass)
-                    metrics = block_metrics(PRIMARY, model, summary)
-                    row.update({"bos_mia_status": "closed", **{f"bos_mia_{k}": v for k, v in metrics.items()}})
-                    if not summary["primary_clean_cl_screen"] or not summary["alternate_clean_cl_screen"]:
-                        row["bos_mia_status"] = "outside clean lift screen"
-                except (ValueError, RuntimeError) as error:
-                    row["bos_mia_status"] = str(error)
-            yield row
+            yield wing_case(baseline, area, ar)
+
+
+def corner_checks(baseline):
+    # Bracket the interpolated landing/span corner, then sample inward for margin.
+    for area, ar in ((122.0, 10.59), (122.1, 10.59), (122.4, 10.56), (123.0, 10.50), (124.0, 10.40)):
+        yield wing_case(baseline, area, ar)
 
 
 def write_row_table(path, rows):
@@ -207,11 +220,98 @@ def write_row_table(path, rows):
     write_csv(path, [{key: row.get(key) for key in fields} for row in rows])
 
 
-def plot(path, sensitivity, cruise, wing):
+def wing_contours(fig, ax, rows, *, mass_distance=None, corner=()):
+    from matplotlib import patheffects, rc_context
+    from matplotlib.lines import Line2D
+    from matplotlib.patches import Patch
+    from matplotlib.ticker import FuncFormatter
+    from scipy.interpolate import RegularGridInterpolator
+
+    areas = sorted({r["wing_area_m2"] for r in rows})
+    ratios = sorted({r["aspect_ratio"] for r in rows})
+    grid = {(r["wing_area_m2"], r["aspect_ratio"]): r for r in rows}
+    ar, area = np.meshgrid(np.linspace(ratios[0], ratios[-1], 161), np.linspace(areas[0], areas[-1], 161))
+
+    def interpolate(value):
+        samples = np.array([[value(grid.get((s, r), {})) for r in ratios] for s in areas], dtype=float)
+        return RegularGridInterpolator((areas, ratios), samples)((area, ar))
+
+    if mass_distance is None:
+        metric = interpolate(lambda row: row.get("bos_mia_block_fuel_us_gal")
+                             if row.get("bos_mia_status") == "closed" else np.nan)
+        title, units, step, label_format = "Wing planform trade", "BOS–MIA block fuel (US gal)", 15, "%d"
+    else:
+        key = f"design_{mass_distance}_takeoff_mass_kg"
+        metric = interpolate(lambda row: (row.get(key) or np.nan) / 1000)
+        title = f"Closed takeoff mass · {mass_distance:,} nmi"
+        units, step, label_format = "Takeoff mass (t)", .25, "%.2f"
+    finite = metric[np.isfinite(metric)]
+    levels = step * np.arange(np.floor(finite.min() / step), np.ceil(finite.max() / step) + 1)
+    bands = ax.contourf(ar, area, metric, levels=levels, cmap="viridis_r")
+    lines = ax.contour(ar, area, metric, levels=levels[1:-1:2], colors="#193043", linewidths=.55, alpha=.65)
+    labels = ax.clabel(lines, fmt=label_format, fontsize=8)
+    for label in labels:
+        label.set_path_effects([patheffects.withStroke(linewidth=2.2, foreground="white")])
+    fig.colorbar(bands, ax=ax, label=units, ticks=levels[::2])
+
+    limits = FieldAssumptions()
+
+    def mission_margin(distance):
+        prefix = f"design_{distance}_"
+        constraints = (
+            ("takeoff_field_m", limits.takeoff_limit_m, -1, 1000),
+            ("dispatch_landing_at_69t_m", limits.landing_limit_m, -1, 1000),
+            ("second_segment_oei_pct", 100 * limits.second_segment_gradient, 1, 1),
+            ("tank_margin_kg", 0, 1, 1000),
+        )
+
+        def sample(row, field, limit, sign, scale):
+            value = row.get(prefix + field)
+            if value is None or not (row.get(prefix + "airborne_screen") and row.get(prefix + "mass_limit_screen")):
+                return np.nan
+            return sign * (value - limit) / scale
+
+        return np.minimum.reduce([interpolate(lambda row: sample(row, *constraint)) for constraint in constraints])
+
+    span_margin = (SPAN_LIMIT_M**2 - ar * area) / SPAN_LIMIT_M**2
+    design_margin = np.minimum(span_margin, mission_margin(3300))
+    stretch_margin = np.minimum(span_margin, mission_margin(3500))
+    with rc_context({"hatch.linewidth": .55}):
+        ax.contourf(ar, area, design_margin, levels=[0, np.inf], colors="none", hatches=["//"], zorder=3)
+    ax.contour(ar, area, stretch_margin, levels=[0], colors="#c14325", linewidths=1.6, zorder=4)
+    ax.plot(SPAN_LIMIT_M**2 / area[:, 0], area[:, 0], "--", color="#263b50", lw=1.2, zorder=5)
+    ax.scatter([r["aspect_ratio"] for r in rows], [r["wing_area_m2"] for r in rows],
+               s=9, facecolors="#203344", edgecolors="white", linewidths=.35, alpha=.8, zorder=6, clip_on=False)
+
+    baseline = next(r for r in rows if r["baseline"])
+    ax.plot(baseline["aspect_ratio"], baseline["wing_area_m2"], marker="o", mfc="white",
+            mec="#193043", ms=7, mew=1.4, zorder=7)
+    ax.set(xlabel="Wing aspect ratio", ylabel="Wing area (m²)", title=title,
+           xlim=(ratios[0], ratios[-1]), ylim=(areas[0], areas[-1]), xticks=ratios, yticks=areas)
+    ax.xaxis.set_major_formatter(FuncFormatter(lambda x, _: f"{x:.2f}".rstrip("0").rstrip(".")))
+    legend = [
+        Patch(facecolor="white", edgecolor="#263b50", hatch="//", label="3,300 nmi feasible"),
+        Line2D([], [], color="#c14325", lw=1.6, label="3,500 nmi feasible boundary"),
+        Line2D([], [], color="#263b50", ls="--", lw=1.2, label="118 ft span limit"),
+        Line2D([], [], marker="o", mec="#193043", mfc="white", ls="none", label="Baseline"),
+        Line2D([], [], marker=".", color="#203344", ls="none", alpha=.55, label="Evaluated cases"),
+    ]
+    passing = [r for r in corner if r["design_3300_status"] == r["design_3500_status"] == "passes"
+               and r["bos_mia_status"] == "closed"]
+    if passing:
+        best = min(passing, key=lambda r: r["bos_mia_block_fuel_us_gal"])
+        ax.plot(best["aspect_ratio"], best["wing_area_m2"], marker="D", mfc="white",
+                mec="#193043", ms=6, mew=1.3, zorder=7)
+        legend.append(Line2D([], [], marker="D", mec="#193043", mfc="white", ls="none",
+                             label="Lowest-fuel corner pass"))
+    ax.legend(handles=legend, frameon=False, fontsize=8, loc="upper center",
+              bbox_to_anchor=(.5, -.15), ncol=2)
+
+
+def plot(path, sensitivity, cruise, wing, corner=()):
     import matplotlib
     matplotlib.use("Agg")
     from matplotlib import pyplot as plt
-    from matplotlib.lines import Line2D
 
     fig, (s_ax, c_ax, w_ax) = plt.subplots(1, 3, figsize=(15.6, 5.3), layout="constrained",
                                           gridspec_kw={"width_ratios": [1.26, 1, 1.12]})
@@ -242,31 +342,7 @@ def plot(path, sensitivity, cruise, wing):
     c_ax.set(xlabel="Block time (min)", ylabel="Block fuel (US gal)", title="Cruise speed and altitude")
     c_ax.legend(frameon=False, fontsize=8, ncol=2)
 
-    candidates = [row for row in wing if row["bos_mia_status"] == "closed"]
-    dots = w_ax.scatter([row["aspect_ratio"] for row in candidates], [row["wing_area_m2"] for row in candidates],
-                        c=[row["bos_mia_block_fuel_us_gal"] for row in candidates], cmap="viridis_r",
-                        s=105, marker="s")
-    fig.colorbar(dots, ax=w_ax, label="Block fuel (US gal)")
-    for key, marker, size in (("design_3300_status", "o", 5), ("design_3500_status", "+", 10)):
-        feasible = [row for row in candidates if row[key] == "passes"]
-        w_ax.plot([row["aspect_ratio"] for row in feasible], [row["wing_area_m2"] for row in feasible],
-                  marker, color="white", ms=size, markeredgewidth=1.35)
-    base_wing = next(row for row in wing if row["baseline"])
-    w_ax.plot(base_wing["aspect_ratio"], base_wing["wing_area_m2"], "s", mfc="none",
-              mec="#243b4a", ms=13, mew=1.4)
-    w_ax.set(xlabel="Wing aspect ratio", ylabel="Wing area (m²)", title="Wing planform")
-    areas = np.linspace(min(row["wing_area_m2"] for row in wing), max(row["wing_area_m2"] for row in wing))
-    w_ax.plot(SPAN_LIMIT_M**2 / areas, areas, "--", color="#243b4a", lw=1)
-    legend = [
-        Line2D([], [], marker="o", color="#243b4a", ls="none", ms=5, label="3,300 nmi pass"),
-        Line2D([], [], marker="+", color="#243b4a", ls="none", ms=9, label="3,500 nmi pass"),
-        Line2D([], [], marker="s", color="#243b4a", mfc="none", ls="none", ms=8, label="Baseline"),
-        Line2D([], [], color="#243b4a", ls="--", lw=1, label="118 ft span limit"),
-    ]
-    w_ax.legend(handles=legend, frameon=False, fontsize=8, loc="upper center",
-                bbox_to_anchor=(.5, -.16), ncol=2)
-    w_ax.set_ylim(110, 142)
-    w_ax.set_xlim(min(row["aspect_ratio"] for row in wing) - .2, max(row["aspect_ratio"] for row in wing) + .2)
+    wing_contours(fig, w_ax, wing, corner=corner)
     for ax in (s_ax, c_ax, w_ax):
         ax.grid(alpha=.18)
         ax.set_axisbelow(True)
@@ -274,12 +350,18 @@ def plot(path, sensitivity, cruise, wing):
     fig.savefig(path, dpi=180)
     plt.close(fig)
 
+    for name, distance in (("wing_planform.png", None), ("wing_takeoff_mass.png", 3500)):
+        fig, ax = plt.subplots(figsize=(7.4, 6.2), layout="constrained")
+        wing_contours(fig, ax, wing, mass_distance=distance, corner=corner)
+        fig.savefig(path.with_name(name), dpi=200)
+        plt.close(fig)
+
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output-dir", type=Path, default=Path(__file__).parent / "results" / "fuel")
     args = parser.parse_args()
-    geometry = read_geometry()
+    geometry = read_geometry(TRADE_REFERENCE_CSM)
     _, airframe = close_mission(geometry, Mission(range_nm=3500))
     airframe_mass = airframe["takeoff_mass_kg"]
     routes = list(route_benchmarks(geometry, airframe_mass))
@@ -288,19 +370,20 @@ def main():
     baseline = routes[1]
     print(f"Baseline BOS–MIA: {baseline['block_fuel_us_gal']:,.0f} US gal, {baseline['block_minutes']:.1f} min", flush=True)
     wing = list(wing_sweep(geometry))
+    corner = list(corner_checks(geometry))
     args.output_dir.mkdir(parents=True, exist_ok=True)
     for name, rows in (("route_benchmarks", routes), ("sensitivity", sensitivity),
-                       ("cruise_sweep", cruise), ("wing_sweep", wing)):
+                       ("cruise_sweep", cruise), ("wing_sweep", wing), ("wing_refinement", corner)):
         write_row_table(args.output_dir / f"{name}.csv", rows)
     inputs = {
-        "csm_sha256": hashlib.sha256(DEFAULT_CSM.read_bytes()).hexdigest(),
+        "csm_sha256": hashlib.sha256(TRADE_REFERENCE_CSM.read_bytes()).hexdigest(),
         "primary_mission": asdict(PRIMARY.mission()), "benchmarks": [asdict(b) for b in BENCHMARKS],
         "kg_per_us_gal": KG_PER_US_GAL, "fuel_goal_bos_mia_us_gal": FUEL_TARGET,
         "benchmark_operating_empty_mass_kg": BENCHMARK_EMPTY_KG, "span_limit_m": SPAN_LIMIT_M,
         "baseline_airframe_sizing_mass_kg": airframe_mass, "baseline_operating_empty_mass_kg": airframe["operating_empty_mass_kg"],
     }
     (args.output_dir / "inputs.json").write_text(json.dumps(inputs, indent=2) + "\n")
-    plot(args.output_dir / "fuel_trades.png", sensitivity, cruise, wing)
+    plot(args.output_dir / "fuel_trades.png", sensitivity, cruise, wing, corner)
     print(f"Completed {len(sensitivity)} sensitivity cases, {len(cruise)} cruise conditions and {len(wing)} wing variants")
 
 

@@ -10,12 +10,12 @@ All cases use ISA, two engines, continuous thrust, and the clean aero model at 2
 
 | Wing assumption | Mass | Thrust required | Continuous thrust margin | Total fuel flow |
 | --- | ---: | ---: | ---: | ---: |
-| Supercritical | 60 t | 37.19 kN | +10.16 kN | 2,027 kg/h |
-| Supercritical | 70 t | 41.30 kN | +6.05 kN | 2,216 kg/h |
-| Supercritical | 75 t | 43.64 kN | +3.72 kN | 2,324 kg/h |
-| Conventional | 70 t | 52.02 kN | −4.67 kN | — |
+| Supercritical | 60 t | 36.97 kN | +10.38 kN | 2,016 kg/h |
+| Supercritical | 70 t | 41.07 kN | +6.29 kN | 2,205 kg/h |
+| Supercritical | 75 t | 43.40 kN | +3.96 kN | 2,313 kg/h |
+| Conventional | 70 t | 51.98 kN | −4.62 kN | — |
 
-At 70 t with the supercritical assumption, thrust-specific fuel consumption (TSFC) is 0.526 lb/(lbf·h), about 3.5% above the 0.508 lb/(lbf·h) LEAP-1A26 cruise reference in FAST Table 12. This compares a single modeled cruise point with a published reference value. The conventional case exceeds the continuous rating, so no matched fuel flow is reported. Both wing assumptions use the same CAD geometry and engine model. [FAST, Table 12](https://www.gokcincinar.com/publication/j-2025-joaircraft-fast/j-2025-JoAircraft-FAST.pdf#page=36)
+At 70 t with the supercritical assumption, thrust-specific fuel consumption (TSFC) is 0.527 lb/(lbf·h), about 3.7% above the 0.508 lb/(lbf·h) LEAP-1A26 cruise reference in FAST Table 12. This compares a single modeled cruise point with a published reference value. The conventional case exceeds the continuous rating, so no matched fuel flow is reported. Both wing assumptions use the same CAD geometry and engine model. [FAST, Table 12](https://www.gokcincinar.com/publication/j-2025-joaircraft-fast/j-2025-JoAircraft-FAST.pdf#page=36)
 
 ## Model inputs and equations
 

@@ -1,6 +1,6 @@
 {
   "csm": "geometry/transport.csm",
-  "csm_sha256": "d040d032bdbb1ec1a461e92b5351ac093b2d3c621f4283370a1669a04f970814",
+  "csm_sha256": "ecb0a05c1812a1e03673cbf5c65b7e32632c35d3c2d15a35867d23deaf124462",
   "cruise_altitude_ft": 35000,
   "cruise_mach": 0.78,
   "cruise_cg_pct_mac": 25,

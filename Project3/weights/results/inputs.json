@@ -1,6 +1,6 @@
 {
   "csm": "geometry/transport.csm",
-  "csm_sha256": "d040d032bdbb1ec1a461e92b5351ac093b2d3c621f4283370a1669a04f970814",
+  "csm_sha256": "ecb0a05c1812a1e03673cbf5c65b7e32632c35d3c2d15a35867d23deaf124462",
   "assumptions": {
     "mtow_kg": 81000,
     "mlw_kg": 69000,
@@ -30,13 +30,13 @@
     "pressure_volume_factor": 0.9
   },
   "aircraft_geometry": {
-    "wing_area_m2": 126.0,
-    "wing_span_m": 35.8,
-    "wing_mac_m": 4.021383924876593,
-    "wing_quarter_chord_x_m": 17.524073982497715,
-    "wing_tank_x_m": 17.87812784815213,
+    "wing_area_m2": 124.0,
+    "wing_span_m": 35.91100109994151,
+    "wing_mac_m": 3.9453196178824697,
+    "wing_quarter_chord_x_m": 17.505837533848382,
+    "wing_tank_x_m": 17.843203245682282,
     "center_tank_x_m": 15.004000000000001,
-    "gross_wing_tank_volume_m3": 18.419478813971836,
+    "gross_wing_tank_volume_m3": 17.805028734353876,
     "gross_center_tank_volume_m3": 5.415255999999998,
     "baggage_hold_volumes_m3": [
       17.270419,

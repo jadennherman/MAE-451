@@ -1,6 +1,6 @@
 {
   "csm": "geometry/transport.csm",
-  "csm_sha256": "d040d032bdbb1ec1a461e92b5351ac093b2d3c621f4283370a1669a04f970814",
+  "csm_sha256": "ecb0a05c1812a1e03673cbf5c65b7e32632c35d3c2d15a35867d23deaf124462",
   "mission": {
     "range_nm": 3500.0,
     "alternate_nm": 100,
@@ -14,7 +14,10 @@
     "descent_fpm": 1500,
     "altitude_step_ft": 1000,
     "distance_step_nm": 25,
-    "downwash_gradient": 0.35
+    "downwash_gradient": 0.35,
+    "passengers": null,
+    "alternate_cruise_ft": 10000,
+    "alternate_cruise_mach": 0.42
   },
   "weights_defaults": {
     "mtow_kg": 81000,

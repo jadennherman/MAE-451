@@ -11,13 +11,13 @@ cfgpmtr showGearBays 1
 
 despmtr fuselageLength 39.3
 despmtr fuselageDiameter 4.02
-despmtr wingSpan 35.8
-despmtr wingArea 126.0
+despmtr wingSpan 35.91100109994151
+despmtr wingArea 124.0
 despmtr wingSweep 27.0
 despmtr wingDihedral 5.0
 despmtr kinkFraction 0.35
-despmtr rootChord 6.20
-despmtr tipChord 1.45
+despmtr rootChord 6.0827272620139
+despmtr tipChord 1.4225733112774441
 despmtr wingRootX 12.4
 despmtr wingRootZ -1.05
 despmtr rootThickness 0.13
@@ -69,7 +69,8 @@ despmtr structuralStart 1.1
 despmtr structuralEnd 37.45
 despmtr cockpitX 3.65
 despmtr apuX 37.0
-despmtr tankChordFraction 0.42
+# Retain the center tank's fuselage station when the wing root chord changes.
+despmtr tankChordFraction 0.42809744508220077
 despmtr premiumRows 4
 despmtr premiumSeatsPerRow 4
 despmtr economyRows 26

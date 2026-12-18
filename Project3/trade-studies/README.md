@@ -8,18 +8,18 @@ Run `python3 -m Project3.trade-studies.constraint_analysis` from the repository 
 
 | Sea-level ISA, nominal high lift | 3,300 nmi mission | 3,500 nmi mission | 81 t provisional takeoff limit |
 | --- | ---: | ---: | ---: |
-| Takeoff \(W/S\) | 5.34 kN/m² | 5.43 kN/m² | 6.30 kN/m² |
-| Static takeoff \(T/W\) | 0.359 | 0.353 | 0.304 |
-| Cruise minimum static takeoff \(T/W\) | 0.298 | 0.297 | — |
-| Takeoff field length, target ≤ 2,300 m | 2,129 m | 2,246 m | 4,782 m |
-| Second-segment climb, target ≥ 2.4% | 4.46% | 4.22% | 2.18% |
-| Dispatch landing at 69 t, target ≤ 1,800 m | 1,760 m | 1,760 m | 1,760 m |
+| Takeoff \(W/S\) | 5.41 kN/m² | 5.50 kN/m² | 6.41 kN/m² |
+| Static takeoff \(T/W\) | 0.359 | 0.354 | 0.304 |
+| Cruise minimum static takeoff \(T/W\) | 0.296 | 0.295 | — |
+| Takeoff field length, target ≤ 2,300 m | 2,116 m | 2,229 m | 4,515 m |
+| Second-segment climb, target ≥ 2.4% | 4.60% | 4.36% | 2.31% |
+| Dispatch landing at 69 t, target ≤ 1,800 m | 1,780 m | 1,780 m | 1,780 m |
 
-The engine-out path to 35 ft governs the nominal takeoff result. The stretch mission has 54 m of estimated takeoff margin and 40 m of dispatch landing margin at the common 69 t landing check mass. With the adverse high-lift inputs, its takeoff and landing estimates rise to 2,658 m and 1,923 m. At sea-level ISA+15 °C with nominal high lift they rise to 2,783 m and 1,824 m. At 5,000 ft ISA the stretch case also misses the second-segment screen. The 81 t point is a separate field check at the provisional structural takeoff mass. Its long takeoff estimate reflects weak engine-out excess thrust with the gear down, where the simplified airborne distance is especially sensitive to drag and thrust assumptions.
+For the selected 124 m² wing, the engine-out path to 35 ft governs the nominal takeoff result. The stretch mission has 71 m of estimated takeoff margin and 20 m of dispatch landing margin at the common 69 t landing check mass. With the adverse high-lift inputs, its takeoff and landing estimates rise to 2,634 m and 1,945 m. At sea-level ISA+15 °C with nominal high lift they rise to 2,735 m and 1,844 m. At 5,000 ft ISA the stretch case also misses the second-segment screen. The 81 t point is a separate field check at the provisional structural takeoff mass. Its long takeoff estimate reflects weak engine-out excess thrust with the gear down, where the simplified airborne distance is especially sensitive to drag and thrust assumptions.
 
 ## Denver takeoff check
 
-The Denver sensitivity uses 5,434 ft pressure altitude, dry pavement, zero wind, and zero runway slope. The FAA publishes 12,000 ft for takeoff run, takeoff distance, and accelerate-stop distance on 16L. On 16R/34L it publishes 16,000 ft for all three. The analysis varies takeoff mass at fixed wing area and engine rating, then takes the lower mass limit imposed by available distance and by the 2.4% engine-out second-segment gradient. See *Aircraft Performance* (L4–5, slides 64–73 and 85–87). [FAA Aeronautical Information Publication, KDEN AD 2.13](https://www.faa.gov/air_traffic/publications/atpubs/aip_html/part3_ad_2.0_colorado.html)
+The Denver sensitivity below used the prior 126 m² wing at 5,434 ft pressure altitude, dry pavement, zero wind, and zero runway slope. The FAA publishes 12,000 ft for takeoff run, takeoff distance, and accelerate-stop distance on 16L. On 16R/34L it publishes 16,000 ft for all three. The analysis varies takeoff mass at fixed wing area and engine rating, then takes the lower mass limit imposed by available distance and by the 2.4% engine-out second-segment gradient. See *Aircraft Performance* (L4–5, slides 64–73 and 85–87). [FAA Aeronautical Information Publication, KDEN AD 2.13](https://www.faa.gov/air_traffic/publications/atpubs/aip_html/part3_ad_2.0_colorado.html)
 
 | Nominal high lift | ISA | ISA +15 °C |
 | --- | ---: | ---: |
@@ -49,7 +49,7 @@ The lift assumptions lie within published jet-transport conceptual ranges. The d
 
 ## Matched-route fuel trades
 
-Run `python3 -m Project3.trade-studies.fuel_trade` from the repository root with ESP Python. The script writes [route comparisons](results/fuel/route_benchmarks.csv), [mass and performance sensitivities](results/fuel/sensitivity.csv), [cruise cases](results/fuel/cruise_sweep.csv), [wing cases](results/fuel/wing_sweep.csv), the [trade figure](results/fuel/fuel_trades.png), and an [input record](results/fuel/inputs.json). See *Trade Studies* (L18, slides 6–10, PDF pp. 25–29) and *Weight Closure & Sizing* (L14–15, slides 22–27 and 36).
+Run `python3 -m Project3.trade-studies.fuel_trade` from the repository root with ESP Python. The script uses the [archived 126 m² reference CSM](../history/transport-126m2.csm) and writes [route comparisons](results/fuel/route_benchmarks.csv), [mass and performance sensitivities](results/fuel/sensitivity.csv), [cruise cases](results/fuel/cruise_sweep.csv), [wing cases](results/fuel/wing_sweep.csv), [corner checks](results/fuel/wing_refinement.csv), the [trade figure](results/fuel/fuel_trades.png), and an [input record](results/fuel/inputs.json). See *Trade Studies* (L18, slides 6–10, PDF pp. 25–29) and *Weight Closure & Sizing* (L14–15, slides 22–27 and 36).
 
 ### Comparison basis
 
@@ -75,6 +75,20 @@ The lowest fuel in the cruise grid is **1,941 US gal at Mach 0.76 and FL320**, v
 ### Wing results
 
 Of the 25 ESP planforms, four pass the nominal 3,300 nmi performance screens. The **126 m², AR 10.17** baseline has the lowest BOS–MIA block fuel of those four, and it is the only sampled planform that also passes the 3,500 nmi screens. The unrestricted fuel minimum in the grid is **1,905 US gal** at **114 m² and AR 10.8**. For the 3,300 nmi design mission that wing needs 0.31 t more fuel than its tank ceiling allows, and its estimated dispatch landing distance is 1,888 m at 69 t. A smaller wing improves the comparison-route fuel result in this neighborhood at the expense of performance on the design mission.
+
+The [wing fuel contours](results/fuel/wing_planform.png) and [closed takeoff mass contours](results/fuel/wing_takeoff_mass.png) share the constraint overlays, following *Trade Studies* (L18, slide 7, PDF p. 26). The dots identify the original 25 cases used for interpolation. The hatched region passes the interpolated 3,300 nmi screens and the orange outline encloses the corresponding 3,500 nmi region. The dashed 118 ft span boundary follows the geometric equation directly. Takeoff mass is the converged 3,500 nmi mission mass. It is a sizing diagnostic for comparing the structural-weight and fuel trade, while BOS–MIA block fuel is the objective.
+
+### Lower-right corner checks
+
+The interpolated fuel minimum within the nominal design and stretch screens is near **122.1 m² and AR 10.59**, at the landing-distance and span limits. Five additional ESP runs checked that neighborhood. Four pass both nominal mission screens. The best passing follow-up, marked by a diamond, uses **1,926.5 US gal** on BOS–MIA, saving **18.1 US gal (0.93%)** relative to the baseline. Its 3,500 nmi takeoff mass is **69.48 t**, versus **69.72 t** for the baseline.
+
+That point is only **7.5 mm** below the 118 ft span limit and **0.87 m** below the 1,800 m dispatch landing target. The stretch fuel margin is **0.17 t** before additional tank-volume deductions. The adjacent 122.0 m² point exceeds the nominal landing target by about 0.15 m. These differences are smaller than the uncertainty in the field and tank assumptions. The **123 m², AR 10.50** case uses **1,930.5 US gal** and raises the landing and tank margins to about **10 m** and **0.34 t**. [Refined ESP cases](results/fuel/wing_refinement.csv)
+
+### Selected 124 m² wing
+
+The [working ESP geometry](../geometry/transport.csm) uses **124 m², AR 10.40**, and **35.91 m span**. It retains about 20 m of nominal dispatch landing margin at 69 t and 0.53 t of stretch-mission tank margin before additional deductions. BOS–MIA block fuel is about **1,935 US gal**, roughly 4.5 gal above the 123 m² candidate and 9.7 gal below the 126 m² reference. The chosen wing gains about 10 m of landing margin and 0.19 t of stretch fuel margin compared with the 123 m² wing.
+
+The [selection sensitivity plot](results/fuel/wing_selection.png) compares the four shortlisted wings. At fixed braking and approach assumptions, the selected wing meets the 1,800 m landing target down to **\(C_{L,\max}=2.460\)**, compared with **2.480** for the 123 m² wing. It can also absorb a further **2.84% deduction from gross tank volume** after the modeled trapped fuel, compared with **1.84%** for the 123 m² wing. The fuel-volume calculation holds required mission fuel fixed, and the landing curves vary the maximum lift coefficient only. Run `python3 -m Project3.trade-studies.wing_selection` to regenerate the figure and [break-even table](results/fuel/wing_selection.csv).
 
 ### Trade assumptions
 

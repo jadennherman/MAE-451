@@ -1,25 +1,25 @@
 {
-  "csm_sha256": "d040d032bdbb1ec1a461e92b5351ac093b2d3c621f4283370a1669a04f970814",
+  "csm_sha256": "ecb0a05c1812a1e03673cbf5c65b7e32632c35d3c2d15a35867d23deaf124462",
   "missions": [
     {
       "name": "3300_nmi",
-      "takeoff_kg": 68591.08369738872,
-      "cruise_mass_fraction": 0.9806595605549269,
-      "cruise_cg_pct_mac": 35.77226438797768,
+      "takeoff_kg": 68468.8458962012,
+      "cruise_mass_fraction": 0.9808354980927901,
+      "cruise_cg_pct_mac": 35.71584392245436,
       "cruise_mach": 0.78,
       "cruise_altitude_m": 10668.0
     },
     {
       "name": "3500_nmi",
-      "takeoff_kg": 69719.8212745977,
-      "cruise_mass_fraction": 0.9803793903036205,
-      "cruise_cg_pct_mac": 34.8386866980568,
+      "takeoff_kg": 69598.80104138385,
+      "cruise_mass_fraction": 0.9805717513032274,
+      "cruise_cg_pct_mac": 34.777972812195294,
       "cruise_mach": 0.78,
       "cruise_altitude_m": 10668.0
     }
   ],
-  "reference_wing_area_m2": 126.0,
-  "reference_wing_aspect_ratio": 10.17174603174603,
+  "reference_wing_area_m2": 124.0,
+  "reference_wing_aspect_ratio": 10.4,
   "aero_assumptions": {
     "wing_oswald": 0.8,
     "tail_oswald": 0.8,
@@ -111,10 +111,10 @@
     }
   },
   "landing_check_mass_kg": 69000,
-  "clean_cd0_at_mach_0_20_sea_level": 0.019716643597004854,
+  "clean_cd0_at_mach_0_20_sea_level": 0.019940947156817105,
   "governing_landing_limits_n_m2": {
-    "favorable": 6161.216555116796,
-    "nominal": 5511.5688110211595,
-    "adverse": 4861.891556058926
+    "favorable": 6150.862192680602,
+    "nominal": 5502.370809270564,
+    "adverse": 4853.849600913821
   }
 }

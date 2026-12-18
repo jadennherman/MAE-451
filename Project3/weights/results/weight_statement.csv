@@ -1,27 +1,27 @@
 name,group,mass_kg,x_m,source,moment_kg_m
-Wing,Basic empty,6350.783361,17.356778,Raymer 15.25,110229.137038
-Horizontal tail,Basic empty,809.920852,34.743381,Raymer 15.26,28139.388879
-Vertical tail,Basic empty,647.763675,34.708653,Raymer 15.27,22483.004601
-Fuselage,Basic empty,7352.688836,18.597664,Raymer 15.28,136742.83516
+Wing,Basic empty,6345.144512,17.320864,Raymer 15.25,109903.383308
+Horizontal tail,Basic empty,809.663448,34.743381,Raymer 15.26,28130.445802
+Vertical tail,Basic empty,648.027662,34.708653,Raymer 15.27,22492.167234
+Fuselage,Basic empty,7352.970713,18.597664,Raymer 15.28,136748.077396
 Main landing gear,Basic empty,3143.663167,19.65,Raymer 15.29,61772.981225
 Nose landing gear,Basic empty,522.651994,4.65,Raymer 15.30,2430.33177
 Nacelles and pylons,Basic empty,1434.742579,14.30669,Raymer 15.31,20526.417849
 Engine controls,Basic empty,27.226398,8.539954,Raymer 15.32,232.512187
 Fuel system,Basic empty,201.473315,15.004,Raymer 15.34,3022.905617
-Flight controls,Basic empty,1029.004029,17.524074,Raymer 15.35,18032.342726
+Flight controls,Basic empty,1027.218742,17.505838,Raymer 15.35,17982.32441
 Installed APU,Basic empty,550.0,37.0,Raymer 15.36,20350.0
-Instruments,Basic empty,169.265436,3.65,Raymer 15.37,617.818843
-Hydraulics,Basic empty,147.813922,15.004,Raymer 15.38,2217.800085
+Instruments,Basic empty,169.390481,3.65,Raymer 15.37,618.275256
+Hydraulics,Basic empty,148.018624,15.004,Raymer 15.38,2220.871434
 Electrical,Basic empty,286.655404,8.539954,Raymer 15.39,2448.023956
 Avionics,Basic empty,767.886328,3.65,Raymer 15.40,2802.785096
 Furnishings excluding seats,Basic empty,611.352504,18.6712,Raymer 15.41,11414.684871
 Air conditioning,Basic empty,955.696994,18.6712,Raymer 15.42,17844.009705
-Anti-ice,Basic empty,162.0,17.356778,Raymer 15.43,2811.798039
+Anti-ice,Basic empty,162.0,17.320864,Raymer 15.43,2805.979921
 Handling gear,Basic empty,24.3,17.796189,Raymer 15.44,432.447382
 Basic engines including fluids,Basic empty,5980,13.635,EASA.E.110 p. 7,81537.3
 Premium seats,Basic empty,352,7.9778,Seat allowance,2808.1856
 Economy seats,Basic empty,2067,20.453442,Seat allowance,42277.2636
-Unusable fuel,Basic empty,100,17.878128,Allowance,1787.812785
+Unusable fuel,Basic empty,100,17.843203,Allowance,1784.320325
 Flight crew and bags,Operating,190,3.65,Allowance,693.5
 Forward cabin crew and bags,Operating,190,6.36,Allowance,1208.4
 Aft cabin crew and bags,Operating,190,30.9824,Allowance,5886.656

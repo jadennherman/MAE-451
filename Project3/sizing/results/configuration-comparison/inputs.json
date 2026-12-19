@@ -1,0 +1,8 @@
+{
+  "design_mission_nm": 3300,
+  "stretch_mission_nm": 3500,
+  "wing_span_limit_m": 35.9664,
+  "airport_height_limit_m": 13.716000000000001,
+  "compressed_clearance_loss_m": 0.15,
+  "field_comparison_mass": "3500 nmi closure for takeoff; 69 t for dispatch landing"
+}

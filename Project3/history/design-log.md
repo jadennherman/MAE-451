@@ -147,3 +147,23 @@ Integrated the pitch moment about the main tires using the measured V1.01 cleara
 ### LCsolver mission pilot
 
 Installed the pinned LCsolver package and IPOPT with CyIpopt and PyNumero ASL into the local ESP-compatible environment. Ran its black-box solver against the existing V1.01 BOS–MIA mission closure for Mach 0.76–0.80 at FL350. The solver returned Mach 0.7675, and an independent mission rerun gave 5,739.60 kg of block fuel, about 3.28 kg below Mach 0.78 with 2.30 minutes of additional block time. The nearby direct evaluations support the local comparison. LCsolver reported a sensitivity warning. The pilot leaves geometry and its structural sizing mass fixed. [Setup and results](../sizing/lcsolver.md)
+
+### Airfoil screening and LCsolver wing sizing
+
+Extracted [V1.01 section design targets](../aerodynamics/airfoil-selection.md) from the full-payload 3,300 nmi cruise. The sampled stations span section lift coefficients of about 0.48–0.69 and Reynolds numbers of 13–29 million. Started the transonic shortlist with NASA SC(2)-0612 and SC(2)-0610, with SC(2)-0412 as a same-thickness lower-lift comparison inboard. The geometry and airfoil performance model continue to use the original sections for this sizing comparison. See *Aerodynamics* (L6–11, slide 28) and [NASA TP-2969](https://ntrs.nasa.gov/citations/19900007394).
+
+The independent [LCsolver wing sizing study](../sizing/lcsolver.md#wing-sizing-on-v101) generated a 12-point grid from V1.01 and optimized wing area and aspect ratio with the same shared physics and mission code. A direct ESP and mission rerun verified the 122.034 m², AR 10.5996 candidate at 5,716.26 kg matched-route block fuel, a 26.61 kg saving relative to V1.01. Its stretch mass is 69.743 t and nominal takeoff is 2,243 m. Its span is 1 mm under the airport limit, landing is essentially at the 1,800 m limit, and remaining tank fuel is 161 kg. The ESP candidate is a separate comparison geometry.
+
+### Independent twinjet optimization
+
+Created a separate [clean-sheet ESP and LCsolver study](../optimization/clean_sheet/README.md) driven by the project requirements and shared aircraft physics. Its geometry and input sweep use no traditional CSM, generated study results, or prior optimizer point. The 65 direct designs gave 13 preliminary passes, followed by LCsolver and six neighboring direct checks. The verified result used 122.056 m² wing area and AR 10.5965, closed at 69.17 t for 3,500 nmi, and burned 1,935 US gal on the matched route. Span and nominal landing were nearly at their limits. The optimized model and all generated results remain in the independent study folder.
+
+### V1.02 pylon revision and comparison
+
+Scaled the V1.01 installation to the independent twinjet's pylon section dimensions and 1.65 m stagger, with offsets set for the V1.01 wing and nacelles. Saved the resulting [V1.02 CSM](../geometry/transport-v1.02.csm). ESP confirmed wing and cowl intersection on both sides and built the full display model. The pylon wetted area fell from 9.83 to 8.16 m². The shared mission model predicts 1,928.07 US gal on BOS–MIA, 4.89 US gal below V1.01.
+
+The [matched comparison](../sizing/configuration-comparison.md) includes both traditional geometry revisions and the exported independent design. The independent twinjet passes the nominal modeled sizing, field, and controlled gear checks with 3 mm of span margin and effectively zero nominal landing margin. Hot/high performance, unrestricted loading, and fuel-model sensitivity remain material qualifications. The independent optimization inputs and outputs remain separate.
+
+### V1.02 pylon root fit
+
+Shortened the V1.02 lower pylon chord to 2.01 m and inclined it 7.2° down toward the nacelle exit. Blended the widened lower section through an intermediate section into the existing upper attachment. ESP found positive wing and cowl overlap on both sides, and every sampled root vertex and triangle centroid was inside the cowl wall. The [rerun](../sizing/configuration-comparison.md) retains the nominal sizing checks and gives 1,929.17 US gal of BOS–MIA block fuel. The airframe geometry outside the pylons was retained.

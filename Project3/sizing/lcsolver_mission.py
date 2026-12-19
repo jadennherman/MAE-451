@@ -1,11 +1,9 @@
-"""Run LCsolver against the existing V1.01 BOS–MIA mission at fixed FL350."""
+"""Run LCsolver against the matched BOS–MIA mission at fixed FL350."""
 
 import argparse
-from csv import DictReader
 from dataclasses import replace
 from functools import lru_cache
 import hashlib
-from importlib import import_module
 import json
 from pathlib import Path
 
@@ -13,20 +11,23 @@ import lcsolver
 from lcsolver import BlackBoxFunctionModel, Formulation
 
 from Project3.aerodynamics.aero_model import write_csv
-from Project3.geometry.nose_gear_study import V101
-from Project3.weights.weights_model import read_geometry
+from Project3.sizing.mission_benchmarks import PRIMARY, block_metrics, close_mission
+from Project3.sizing.sizing_model import Mission
+from Project3.weights.weights_model import DEFAULT_CSM, read_geometry
 
 
 LOWER_MACH = .76
 UPPER_MACH = .80
 BASELINE_MACH = .78
 MACH_STEP = .0005
+DEFAULT_OPTIMIZATION_CSM = DEFAULT_CSM.with_name("transport-v1.01.csm")
+STRETCH_RANGE_NM = 3500
 
 
 class MissionFuel(BlackBoxFunctionModel):
     def __init__(self, evaluate):
         super().__init__()
-        self.description = "BOS–MIA block fuel from the V1.01 mission closure"
+        self.description = "BOS–MIA block fuel from mission closure"
         self.inputs.append(name="mach", units="-", description="Cruise Mach")
         self.outputs.append(name="fuel", units="kg", description="Block fuel")
         self.availableDerivative = 1
@@ -42,29 +43,23 @@ class MissionFuel(BlackBoxFunctionModel):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--csm", type=Path, default=DEFAULT_OPTIMIZATION_CSM)
     parser.add_argument("--output-dir", type=Path,
                         default=Path(__file__).parent / "results" / "lcsolver")
     args = parser.parse_args()
-    trade = import_module("Project3.trade-studies.fuel_trade")
-    folder = V101.parent / "results" / "nose-gear"
-    inputs = json.loads((folder / "inputs.json").read_text())
-    if hashlib.sha256(V101.read_bytes()).hexdigest() != inputs["v101_csm_sha256"]:
-        raise ValueError("Refresh the V1.01 stretch closure before running the LCsolver comparison")
-    with (folder / "layouts.csv").open(newline="") as source:
-        selected = next(row for row in DictReader(source)
-                        if float(row["nose_wheel_station_m"]) == inputs["v101_nose_station_m"])
-    sizing_mass = float(selected["stretch_takeoff_mass_kg"])
-    geometry = read_geometry(V101)
+    geometry = read_geometry(args.csm)
+    _, stretch = close_mission(geometry, Mission(range_nm=STRETCH_RANGE_NM))
+    sizing_mass = stretch["takeoff_mass_kg"]
 
     def evaluate_direct(mach):
-        mission = replace(trade.PRIMARY.mission(), cruise_mach=mach)
-        aircraft, summary = trade.close_mission(geometry, mission, airframe_mass=sizing_mass)
+        mission = replace(PRIMARY.mission(), cruise_mach=mach)
+        aircraft, summary = close_mission(geometry, mission, airframe_mass=sizing_mass)
         if summary["tank_fuel_margin_kg"] < 0 or not all(summary[k] for k in (
             "primary_clean_cl_screen", "alternate_clean_cl_screen", "within_provisional_mtow",
             "within_provisional_mlw", "within_provisional_mzfw",
         )):
             raise ValueError(f"The benchmark mission is infeasible at Mach {mach:.5f}")
-        return {"cruise_mach": mach, **trade.block_metrics(trade.PRIMARY, aircraft, summary)}
+        return {"cruise_mach": mach, **block_metrics(PRIMARY, aircraft, summary)}
 
     evaluate = lru_cache(maxsize=256)(evaluate_direct)
     baseline = evaluate(BASELINE_MACH)
@@ -93,9 +88,10 @@ def main():
     args.output_dir.mkdir(parents=True, exist_ok=True)
     write_csv(args.output_dir / "mission_comparison.csv", rows)
     (args.output_dir / "inputs.json").write_text(json.dumps({
-        "csm_sha256": inputs["v101_csm_sha256"], "sizing_mass_kg": sizing_mass,
+        "csm_sha256": hashlib.sha256(args.csm.read_bytes()).hexdigest(), "sizing_mass_kg": sizing_mass,
+        "stretch_range_nm": STRETCH_RANGE_NM,
         "cruise_mach_bounds": [LOWER_MACH, UPPER_MACH], "mach_derivative_step": MACH_STEP,
-        "mission": trade.PRIMARY.route, "cruise_altitude_ft": trade.PRIMARY.mission().cruise_ft,
+        "mission": PRIMARY.route, "cruise_altitude_ft": PRIMARY.mission().cruise_ft,
         "solver_status": str(solution.get("status")), "solver_report": solution.report,
         "optimizer_fuel_kg": optimizer_fuel,
     }, indent=2) + "\n")

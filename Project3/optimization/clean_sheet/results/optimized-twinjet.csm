@@ -1,0 +1,370 @@
+despmtr fuselageLength 38.15
+despmtr fuselageDiameter 4.08
+despmtr cabinStart 5.5
+despmtr cabinEnd 29.42
+despmtr cabinFloorZ -0.42
+despmtr pressurizedStart 2.6
+despmtr pressurizedEnd 30.77
+despmtr structuralStart 0.95
+despmtr structuralEnd 36.8
+despmtr apuX 36.4
+despmtr cockpitX 3.52
+despmtr premiumRows 0
+despmtr premiumSeatsPerRow 4
+despmtr premiumFirstRowX 5.75
+despmtr premiumPitch 0.95
+despmtr economyRows 29
+despmtr economySeatsPerRow 6
+despmtr economyPartialRowSeats 1
+despmtr economyFirstRowX 5.75
+despmtr economyPitch 0.785
+despmtr exitGapAfterRow 12
+despmtr exitPitchIncrement 0.27
+despmtr rowSeatDepth 0.42
+despmtr wingArea 122.05578475013
+despmtr wingSpan 35.963399808843
+despmtr wingRootX 12.550000113514
+despmtr wingRootZ -1.01
+despmtr wingSweep 24.500001129872
+despmtr wingDihedral 5.3
+despmtr kinkFraction 0.4
+despmtr rootChord 5.2213675954698
+despmtr tipChord 1.5664102786409
+despmtr rootThickness 0.145
+despmtr kinkThickness 0.121
+despmtr tipThickness 0.103
+despmtr tipWashout 2.25
+despmtr horizontalArea 26.800001694825
+despmtr horizontalAR 4.5
+despmtr horizontalSweep 31
+despmtr horizontalRootX 31.75
+despmtr horizontalRootZ 0.52
+despmtr horizontalRootThickness 0.105
+despmtr horizontalTipThickness 0.09
+despmtr horizontalHalfSpan 5.4909017389386
+despmtr horizontalTipX 35.5847502407
+despmtr verticalArea 23.5
+despmtr verticalSpan 5.8
+despmtr verticalSweep 37
+despmtr verticalRootX 30.95
+despmtr verticalRootZ 1.23
+despmtr verticalRootThickness 0.112
+despmtr verticalTipThickness 0.091
+despmtr verticalTipX 36.341160547895
+despmtr nacelleLength 4.35
+despmtr nacelleY 5.3
+despmtr nacelleX 13.184668672578
+despmtr nacelleZ -2.12
+despmtr pylonLowerChord 2.55
+despmtr pylonUpperChord 2.26
+despmtr pylonThickness 0.115
+despmtr pylonTopX 15.854668672578
+despmtr forwardHoldStart 6.76
+despmtr forwardHoldEnd 13.87
+despmtr aftHoldStart 21
+despmtr aftHoldEnd 28.5
+despmtr centerTankLength 2.95
+despmtr centerTankWidth 2.84
+despmtr centerTankHeight 0.48
+despmtr groundZ -4.38
+despmtr noseGearX 3.28
+despmtr mainGearX 19.129998490575
+despmtr mainGearTrack 7.12
+despmtr mainGearPivotOffset 0.95
+despmtr mainPivotZ -0.67974878507151
+despmtr mainTireRadius 0.61
+despmtr mainTireSpacing 0.58
+despmtr noseTireRadius 0.37
+despmtr noseTireSpacing 0.31
+despmtr noseTireWidth 0.22
+despmtr noseGearLength 2.82
+despmtr mainGearLength 3.2329789005447
+despmtr noseBayLength 3.465
+set wingMeanChord 3.7218979270272
+set wingQuarterX 17.217283835478
+set horizontalQuarterX 34.036162047749
+set verticalQuarterX 34.291555037916
+set centerTankX 15.52
+set engineCGX 15.094668672578
+set kinkChord 3.7593846687383
+set horizontalRootChord 3.5113680185059
+set horizontalTipChord 1.3694335272173
+set verticalRootChord 6.0928182525279
+set verticalTipChord 2.0106300233342
+
+# Independent low-wing twinjet. The generator prepends dimensional parameters.
+attribute capsLength $m
+cfgpmtr showCabin 1
+cfgpmtr showBaggage 1
+cfgpmtr showFuelTanks 1
+cfgpmtr showExtendedGear 1
+cfgpmtr showGearBays 1
+
+# Loft the circular pressure shell into a rounded, high-closing tailcone.
+dimension shellX 1 10 0
+dimension shellY 1 10 0
+dimension shellTop 1 10 0
+dimension shellBottom 1 10 0
+dimension shellCenter 1 10 0
+dimension shellPower 1 10 0
+set shellX "1.55; 3.30; 5.50; 23.80; 27.40; 29.35; 31.40; 33.45; 35.40; 37.05"
+set shellY "0.91; 1.72; fuselageDiameter/2; fuselageDiameter/2; 1.98; 1.96; 1.77; 1.37; 0.96; 0.46"
+set shellTop "0.68; 1.62; fuselageDiameter/2; fuselageDiameter/2; 1.98; 1.93; 1.82; 1.62; 1.52; 1.44"
+set shellBottom "-1.12; -1.78; -fuselageDiameter/2; -fuselageDiameter/2; -1.48; -0.99; -0.51; 0.05; 0.66; 1.13"
+set shellCenter "-0.22; -0.08; 0; 0; 0; 0; 0; 0.50; 0.92; 1.24"
+set shellPower "2; 2; 2; 2; 2.3; 2.75; 2.65; 2.2; 2; 2"
+mark
+skbeg 0 0 -0.31
+skend
+patbeg ix 10
+    udparg supell rx shellY[1,ix] ry_n shellTop[1,ix]-shellCenter[1,ix]
+    udprim supell ry_s shellCenter[1,ix]-shellBottom[1,ix] n_s shellPower[1,ix]
+    rotatex 90 0 0
+    rotatez 90 0 0
+    translate shellX[1,ix] 0 shellCenter[1,ix]
+    ifthen ix ge 3 and ix le 4
+        store pressureShell ix 1
+        restore pressureShell ix
+    endif
+patend
+skbeg fuselageLength 0 1.37
+skend
+blend
+attribute _name $Fuselage
+attribute capsIntent $OuterMoldLine
+
+# The straight-taper wing uses an intermediate section for thickness and twist.
+dimension wingY 1 3 0
+dimension wingChord 1 3 0
+dimension wingTC 1 3 0
+set wingY "0; kinkFraction*wingSpan/2; wingSpan/2"
+set wingChord "rootChord; kinkChord; tipChord"
+set wingTC "rootThickness; kinkThickness; tipThickness"
+patbeg half 2
+    set hand 2*half-3
+    mark
+    patbeg st 3
+        set ys wingY[1,st]
+        set chord wingChord[1,st]
+        udprim naca Thickness wingTC[1,st] Camber 0.012
+        scale chord
+        rotatex 90 0 0
+        rotatey -tipWashout*ys/(wingSpan/2) chord/4 0
+        translate wingRootX+rootChord/4+ys*tand(wingSweep)-chord/4 hand*ys wingRootZ+ys*tand(wingDihedral)
+    patend
+    rule
+    attribute _name $Wing
+    attribute capsIntent $OuterMoldLine
+    store tankWing half 0
+    restore tankWing half
+patend
+
+patbeg half 2
+    set hand 2*half-3
+    mark
+    udprim naca Thickness horizontalRootThickness
+    scale horizontalRootChord
+    rotatex 90 0 0
+    translate horizontalRootX 0 horizontalRootZ
+    udprim naca Thickness horizontalTipThickness
+    scale horizontalTipChord
+    rotatex 90 0 0
+    translate horizontalTipX hand*horizontalHalfSpan horizontalRootZ+0.06*horizontalHalfSpan
+    rule
+    attribute _name $HorizontalTail
+    attribute capsIntent $OuterMoldLine
+patend
+
+mark
+udprim naca Thickness verticalRootThickness
+scale verticalRootChord
+translate verticalRootX 0 verticalRootZ
+udprim naca Thickness verticalTipThickness
+scale verticalTipChord
+translate verticalTipX 0 verticalRootZ+verticalSpan
+rule
+attribute _name $VerticalTail
+attribute capsIntent $OuterMoldLine
+
+dimension cowlFront 1 4 0
+dimension cowlAft 1 4 0
+dimension cowlPowers 1 4 0
+set cowlFront "1.07; 1.07; 1.07; 1.07"
+set cowlAft "0.75; 0.75; 0.75; 0.75"
+set cowlPowers "2; 2; 2; 2"
+patbeg half 2
+    set hand 2*half-3
+    udprim naca Thickness 0.055 Camber 0.02 sharpte 1
+    udparg nacelle f_rad cowlFront a_rad cowlAft f_pow cowlPowers a_pow cowlPowers
+    udprim nacelle length nacelleLength
+    translate nacelleX hand*nacelleY nacelleZ
+    attribute _name $Nacelle
+    attribute capsIntent $OuterMoldLine
+    mark
+    udprim naca Thickness pylonThickness
+    scale pylonLowerChord
+    translate nacelleX+1.02 hand*nacelleY nacelleZ+0.93
+    udprim naca Thickness pylonThickness
+    scale pylonUpperChord
+    translate pylonTopX hand*nacelleY wingRootZ+nacelleY*tand(wingDihedral)+0.032
+    rule
+    attribute _name $Pylon
+    attribute capsIntent $OuterMoldLine
+patend
+
+# Measure the fluid envelope directly from ESP wing/box intersections.
+set grossWingTankVolume 0
+set wingFuelMoment 0
+dimension tankY 1 3 0
+set tankY "fuselageDiameter/2+0.06; kinkFraction*wingSpan/2; 0.78*wingSpan/2"
+patbeg half 2
+    set hand 2*half-3
+    restore tankWing half
+    mark
+    patbeg st 3
+        set ys tankY[1,st]
+        set chord rootChord+(tipChord-rootChord)*ys/(wingSpan/2)
+        skbeg 0.16*chord 0 -0.24*chord
+        linseg 0.16*chord 0 0.24*chord
+        linseg 0.71*chord 0 0.24*chord
+        linseg 0.71*chord 0 -0.24*chord
+        linseg 0.16*chord 0 -0.24*chord
+        skend
+        rotatey -tipWashout*ys/(wingSpan/2) chord/4 0
+        translate wingRootX+rootChord/4+ys*tand(wingSweep)-chord/4 hand*ys wingRootZ+ys*tand(wingDihedral)
+    patend
+    rule
+    intersect
+    set grossWingTankVolume grossWingTankVolume+@volume
+    set wingFuelMoment wingFuelMoment+@volume*@xcg
+    attribute _name !$WingTank_+half
+    attribute capsIntent $FuelEnvelope
+    ifthen showFuelTanks eq 0
+        store hiddenWingFuel half 0
+    endif
+patend
+set wingTankX wingFuelMoment/grossWingTankVolume
+box centerTankX-centerTankLength/2 -centerTankWidth/2 -0.53-centerTankHeight centerTankLength centerTankWidth centerTankHeight
+set grossCenterTankVolume @volume
+attribute _name $CenterTank
+attribute capsIntent $FuelEnvelope
+ifthen showFuelTanks eq 0
+    store hiddenCenterFuel 0 0
+endif
+
+dimension baggageHoldX 1 2 0
+dimension baggageHoldVolume 1 2 0
+box forwardHoldStart -1.02 -1.56 forwardHoldEnd-forwardHoldStart 2.04 1.04
+set baggageHoldVolume[1,1] @volume
+set baggageHoldX[1,1] @xcg
+attribute _name $ForwardHold
+attribute capsIntent $Baggage
+ifthen showBaggage eq 0
+    store hiddenHold 1 0
+endif
+mark
+dimension holdX 1 3 0
+dimension holdZ 1 3 0
+set holdX "aftHoldStart; 25.6; aftHoldEnd"
+set holdZ "-1.67; -1.67; -0.93"
+patbeg st 3
+    set xs holdX[1,st]
+    set zs holdZ[1,st]
+    skbeg xs -1.41 -0.53
+    linseg xs -0.89 zs
+    linseg xs 0.89 zs
+    linseg xs 1.41 -0.53
+    linseg xs -1.41 -0.53
+    skend
+patend
+rule
+set baggageHoldVolume[1,2] @volume
+set baggageHoldX[1,2] @xcg
+attribute _name $AftHold
+attribute capsIntent $Baggage
+ifthen showBaggage eq 0
+    store hiddenHold 2 0
+endif
+
+ifthen showGearBays ne 0
+    box noseGearX-0.22 -0.44 -1.55 noseBayLength 0.88 0.84
+    attribute _name $NoseBay
+    attribute capsIntent $GearBay
+    box mainGearX-1.45 -1.08 -1.55 2.78 2.16 0.79
+    attribute _name $MainBay
+    attribute capsIntent $GearBay
+endif
+
+ifthen showExtendedGear ne 0
+    cylinder noseGearX 0 groundZ+noseTireRadius noseGearX 0 groundZ+noseTireRadius+noseGearLength 0.078
+    attribute _name $NoseStrut
+    attribute capsIntent $ExtendedGear
+    patbeg half 2
+        set hand 2*half-3
+        set ym hand*mainGearTrack/2
+        cylinder mainGearX ym groundZ+mainTireRadius mainGearX-mainGearPivotOffset ym mainPivotZ 0.13
+        attribute _name !$MainStrut_+half
+        attribute capsIntent $ExtendedGear
+        set yn hand*noseTireSpacing/2
+        cylinder noseGearX yn-noseTireWidth/2 groundZ+noseTireRadius noseGearX yn+noseTireWidth/2 groundZ+noseTireRadius noseTireRadius
+        attribute _name !$NoseTire_+half
+        attribute capsIntent $ExtendedGear
+        patbeg wheel 2
+            set yt ym+(2*wheel-3)*mainTireSpacing/2
+            set wheelId 2*(half-1)+wheel
+            cylinder mainGearX yt-0.20 groundZ+mainTireRadius mainGearX yt+0.20 groundZ+mainTireRadius mainTireRadius
+            attribute _name !$MainTire_+wheelId
+            attribute capsIntent $ExtendedGear
+        patend
+    patend
+endif
+
+ifthen showCabin ne 0
+    box cabinStart -1.80 cabinFloorZ-0.06 cabinEnd-cabinStart 3.60 0.06
+    attribute _name $CabinDeck
+    attribute capsIntent $Cabin
+    patbeg row 30
+        set xs economyFirstRowX+(row-1)*economyPitch
+        ifthen row gt exitGapAfterRow
+            set xs xs+exitPitchIncrement
+        endif
+        set seats 6
+        ifthen row eq 30
+            set seats 1
+        endif
+        patbeg seat seats
+            set ys -1.68+(seat-1)*0.46
+            set seatId 6*(row-1)+seat
+            ifthen seat gt 3
+                set ys ys+0.52
+            endif
+            box xs ys cabinFloorZ rowSeatDepth 0.43 1.06
+            attribute _name !$Seat_+seatId
+            attribute capsIntent $Cabin
+        patend
+    patend
+    box 2.60 -0.98 cabinFloorZ 2.25 1.96 1.20
+    attribute _name $FlightDeck
+    attribute capsIntent $Cabin
+    box cabinEnd -1.25 cabinFloorZ 1.35 2.50 1.40
+    attribute _name $AftServices
+    attribute capsIntent $Cabin
+endif
+
+outpmtr wingMeanChord
+outpmtr wingQuarterX
+outpmtr horizontalQuarterX
+outpmtr verticalQuarterX
+outpmtr centerTankX
+outpmtr engineCGX
+outpmtr kinkChord
+outpmtr horizontalRootChord
+outpmtr horizontalTipChord
+outpmtr verticalRootChord
+outpmtr verticalTipChord
+outpmtr grossWingTankVolume
+outpmtr grossCenterTankVolume
+outpmtr wingTankX
+outpmtr baggageHoldVolume
+outpmtr baggageHoldX
+end

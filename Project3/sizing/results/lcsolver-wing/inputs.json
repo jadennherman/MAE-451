@@ -1,0 +1,32 @@
+{
+  "reference_csm_sha256": "33dcd327ac14e970e2f4b62fa74095b26f388eb5b299e18259fc2c8663db052b",
+  "area_grid_m2": [
+    121.5,
+    123.0,
+    124.0,
+    126.0
+  ],
+  "aspect_ratio_grid": [
+    10.1,
+    10.4,
+    10.65
+  ],
+  "span_limit_m": 35.9664,
+  "surrogate_method": "quadratic response surfaces checked with direct mission and ESP evaluations",
+  "span_allowance_m": 0.001,
+  "final_response_margins": {
+    "takeoff_margin_m": 0.0,
+    "landing_margin_m": 0.0,
+    "oei_margin_pct": 0.0,
+    "tank_margin_kg": 0.0,
+    "minimum_static_margin_pct_mac": 0.0,
+    "forward_nose_load_margin_pct": 0.0,
+    "aft_nose_load_margin_pct": 0.0,
+    "tipback_margin_deg": 0.0,
+    "tipback_contact_margin_deg": 0.0,
+    "overturn_margin_deg": 0.0,
+    "main_pivot_skin_margin_m": 0.0
+  },
+  "sizing_range_nm": 3500,
+  "required_design_range_nm": 3300
+}

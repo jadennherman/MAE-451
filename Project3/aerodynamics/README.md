@@ -19,7 +19,7 @@ All cases use ISA, a CG at 25% MAC, and the selected 124 m² CAD wing. Flight ma
 | 75 t | Supercritical | 0.584 | 0.0345 | 16.9 | 43.4 kN |
 | 70 t | Conventional | 0.545 | 0.0413 | 13.2 | 52.0 kN |
 
-At 70 t, the supercritical-wing case has about 204 parasite drag counts, 114 untrimmed induced counts, 6 incremental trim counts, and 3 wave counts. One count is 0.0001 in drag coefficient. Changing only the Korn technology factor from 0.95 to 0.87 adds about 10.9 kN of drag. The lowest predicted sectional drag-divergence Mach shifts from 0.819 to 0.729. These are empirical technology cases. The NACA loft sections in CAD supply geometry and thickness, and no supercritical airfoil has been selected or validated. See *Aerodynamics* (L6–11, slides 25–28).
+At 70 t, the supercritical-wing case has about 204 parasite drag counts, 114 untrimmed induced counts, 6 incremental trim counts, and 3 wave counts. One count is 0.0001 in drag coefficient. Changing only the Korn technology factor from 0.95 to 0.87 adds about 10.9 kN of drag. The lowest predicted sectional drag-divergence Mach shifts from 0.819 to 0.729. These are empirical technology cases. The NACA loft sections in CAD supply geometry and thickness, and the clean model continues to use generic supercritical technology assumptions. See the [V1.02 airfoil screening](airfoil-selection.md) for the provisional donor selection and separate ESP candidate. See *Aerodynamics* (L6–11, slides 25–28).
 
 ## Diagnostic plots
 

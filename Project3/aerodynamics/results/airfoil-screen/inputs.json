@@ -1,0 +1,18 @@
+{
+  "v102_csm_sha256": "294221e536d5917e60cf356c28cb5206bf3ef39045f7193c6769e71518bcee70",
+  "candidate_csm_sha256": "8174a2db07012e1aa34a0c189e881b0fc8745cee6487d4bb665449b06b485ae2",
+  "sections": {
+    "root": "sc20612",
+    "kink": "sc20612",
+    "tip": "sc20610"
+  },
+  "cst_order": 9,
+  "mission": "3300 nmi, Mach 0.78, FL350",
+  "section_data": {
+    "sc20412": "https://m-selig.ae.illinois.edu/ads/coord/sc20412.dat",
+    "sc20612": "https://m-selig.ae.illinois.edu/ads/coord/sc20612.dat",
+    "sc20610": "https://m-selig.ae.illinois.edu/ads/coord/sc20610.dat",
+    "sc20714": "https://m-selig.ae.illinois.edu/ads/coord/sc20714.dat"
+  },
+  "aero_scope": "Existing conceptual model; no airfoil-specific transonic polars imposed"
+}

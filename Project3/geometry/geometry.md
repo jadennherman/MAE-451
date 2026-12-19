@@ -69,3 +69,7 @@ V1.01 passes the three course guidelines for the controlled loading envelope. Co
 ## V1.02 pylons
 
 [V1.02](transport-v1.02.csm) retains the optimized-style upper pylon section and uses a 2.01 m, 7.2° inclined lower section sized to the V1 nacelle. ESP blends three airfoil sections from the slightly wider foot to the wing. The lower cap stops ahead of the cowl exit and the cowl contains every sampled vertex and triangle centroid on both root caps. The remaining exterior bodies, tank outputs, and seating coordinates match V1.01. See the [matched configuration comparison](../sizing/configuration-comparison.md) for the mission and field screens.
+
+## V1.03 wing airfoil loft
+
+[V1.03](transport-v1.03.csm) installs the screened NASA SC(2)-0612 root and kink sections and SC(2)-0610 tip sections. The loft preserves V1.02's planform, twist, and section thickness targets. Both main-gear pivot points lie about 18 mm outside the revised lower wing skin. The [airfoil screening notes](../aerodynamics/airfoil-selection.md) record the geometry checks and provisional aerodynamic assumptions.

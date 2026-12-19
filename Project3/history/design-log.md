@@ -167,3 +167,13 @@ The [matched comparison](../sizing/configuration-comparison.md) includes both tr
 ### V1.02 pylon root fit
 
 Shortened the V1.02 lower pylon chord to 2.01 m and inclined it 7.2° down toward the nacelle exit. Blended the widened lower section through an intermediate section into the existing upper attachment. ESP found positive wing and cowl overlap on both sides, and every sampled root vertex and triangle centroid was inside the cowl wall. The [rerun](../sizing/configuration-comparison.md) retains the nominal sizing checks and gives 1,929.17 US gal of BOS–MIA block fuel. The airframe geometry outside the pylons was retained.
+
+### V1.02 airfoil screening
+
+Retained the clean-sheet optimizer as an independent sizing cross-check for the report. The similar matched-route fuel and wing sizing support the traditional design under the shared physics and mission assumptions. The direct fuel comparison is smaller than changes in the drag and fuel-flow sensitivity cases.
+
+Screened V1.02 at Mach 0.78 and FL350 across the full-payload 3,300 nmi cruise. Provisionally selected NASA SC(2)-0612 for the root and kink and SC(2)-0610 for the tip. Built a separate ESP candidate with fitted Kulfan sections at the existing thickness targets and kept V1.02 active. The candidate adds 0.465 m³ of gross wing tank volume and retains positive pylon overlap. Both main-gear pivots fall about 18 mm outside the wing skin. The gear fit and section-specific transonic and low-speed aerodynamics remain open. See *Aerodynamics* (L6–11, slides 25–28) and the [airfoil screening results](../aerodynamics/airfoil-selection.md).
+
+### V1.03 wing airfoil loft
+
+Saved the screened NASA SC(2) loft as [V1.03](../geometry/transport-v1.03.csm). The revision carries forward the gear fit result from the screening study, with both main-gear pivots roughly 18 mm outside the wing skin.

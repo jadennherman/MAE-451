@@ -1,0 +1,14 @@
+{
+  "csm_sha256": "33dcd327ac14e970e2f4b62fa74095b26f388eb5b299e18259fc2c8663db052b",
+  "sizing_mass_kg": 69862.41940870113,
+  "cruise_mach_bounds": [
+    0.76,
+    0.8
+  ],
+  "mach_derivative_step": 0.0005,
+  "mission": "BOS\u2013MIA",
+  "cruise_altitude_ft": 35000,
+  "solver_status": "optimal",
+  "solver_report": "Problem auto-detected as a signomial program (SP), with 1 black-box constraint\nSolved with ipopt (SIA, sequential inner approximation) [linear solver: mumps]",
+  "optimizer_fuel_kg": 5739.599809194755
+}

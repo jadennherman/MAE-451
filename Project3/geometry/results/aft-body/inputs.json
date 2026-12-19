@@ -1,0 +1,38 @@
+{
+  "csm_sha256": "d4e3b084d82296e6dccebebf7de49f6a3c1701b921649814ff2edb633769c557",
+  "baseline_csm_sha256": "ecb0a05c1812a1e03673cbf5c65b7e32632c35d3c2d15a35867d23deaf124462",
+  "baseline_hold_volumes_m3": [
+    17.270419,
+    16.287699999999997
+  ],
+  "revised_hold_volumes_m3": [
+    17.270419,
+    16.404395
+  ],
+  "baseline_hold_x_m": [
+    10.242377090127343,
+    25.35
+  ],
+  "revised_hold_x_m": [
+    10.242377090127343,
+    24.67866084769763
+  ],
+  "baseline_fuselage_wetted_area_m2": 442.04547745143,
+  "revised_fuselage_wetted_area_m2": 425.523927704848,
+  "main_shifts_m": [
+    -0.5,
+    -0.25,
+    0.0
+  ],
+  "ride_height_increases_m": [
+    0.0,
+    0.3,
+    0.45,
+    0.55,
+    0.6,
+    0.65,
+    0.75,
+    0.9
+  ],
+  "selected_ride_height_increase_m": 0.6
+}

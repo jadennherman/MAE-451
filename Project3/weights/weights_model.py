@@ -84,7 +84,7 @@ class Geometry:
     economy_seat_x_m: tuple
 
 
-def read_geometry(csm_path=DEFAULT_CSM, *, design_overrides=None):
+def read_geometry(csm_path=DEFAULT_CSM, *, design_overrides=None, inspect_exterior=None):
     """Read the working CSM through pyCAPS. Keep only numeric data after close."""
     import numpy as np
     import pyCAPS
@@ -113,6 +113,8 @@ def read_geometry(csm_path=DEFAULT_CSM, *, design_overrides=None):
             for name, count in expected.items():
                 if len(groups.get(name, ())) != count:
                     raise ValueError(f"Expected {count} ESP bodies tagged {name}")
+            if inspect_exterior is not None:
+                inspect_exterior(d, o, groups)
             areas = {}
             centroids = {}
             for name in expected:

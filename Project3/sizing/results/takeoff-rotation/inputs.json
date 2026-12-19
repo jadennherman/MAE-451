@@ -1,0 +1,56 @@
+{
+  "csm_sha256": "33dcd327ac14e970e2f4b62fa74095b26f388eb5b299e18259fc2c8663db052b",
+  "compression_m": 0.15,
+  "pitch_contact_deg": 15.162793560157505,
+  "cg_height_m": 4.35,
+  "pitch_gyration_length_fraction": 0.25,
+  "rotation_stall_ratio": 1.03,
+  "liftoff_stall_ratio": 1.1,
+  "controls": {
+    "adverse": {
+      "flap_delta_cl": 0.55,
+      "flap_delta_cm": -0.16,
+      "flap_downwash_deg": 4.0,
+      "elevator_effectiveness": 0.35,
+      "elevator_up_deg": 25.0,
+      "stabilizer_incidence_deg": 0.0
+    },
+    "nominal": {
+      "flap_delta_cl": 0.75,
+      "flap_delta_cm": -0.1,
+      "flap_downwash_deg": 3.0,
+      "elevator_effectiveness": 0.45,
+      "elevator_up_deg": 25.0,
+      "stabilizer_incidence_deg": 0.0
+    },
+    "favorable": {
+      "flap_delta_cl": 0.95,
+      "flap_delta_cm": -0.06,
+      "flap_downwash_deg": 2.0,
+      "elevator_effectiveness": 0.55,
+      "elevator_up_deg": 25.0,
+      "stabilizer_incidence_deg": 0.0
+    }
+  },
+  "high_lift": {
+    "favorable": {
+      "takeoff_cl_max": 2.2,
+      "landing_cl_max": 2.8,
+      "takeoff_flap_cd": 0.014
+    },
+    "nominal": {
+      "takeoff_cl_max": 2.0,
+      "landing_cl_max": 2.5,
+      "takeoff_flap_cd": 0.022
+    },
+    "adverse": {
+      "takeoff_cl_max": 1.8,
+      "landing_cl_max": 2.2,
+      "takeoff_flap_cd": 0.03
+    }
+  },
+  "limits": {
+    "tail_cl_magnitude": 1.05,
+    "max_rotation_time_s": 5.0
+  }
+}

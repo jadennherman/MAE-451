@@ -1,0 +1,36 @@
+{
+  "csm_sha256": "ecb0a05c1812a1e03673cbf5c65b7e32632c35d3c2d15a35867d23deaf124462",
+  "tessellation_edge_sag_angle": [
+    0.2,
+    0.002,
+    12
+  ],
+  "pitch_pivot_m": [
+    19.65,
+    0,
+    -3.75
+  ],
+  "roll_pivot_m": [
+    19.65,
+    4.09,
+    -3.75
+  ],
+  "nose_contact_x_m": 4.65,
+  "cg_heights_above_ground_m": [
+    2.5,
+    3.0,
+    3.5,
+    3.75,
+    4.0,
+    4.5
+  ],
+  "guidelines": {
+    "pitch_deg": 15,
+    "roll_deg": 5,
+    "nose_load_pct": [
+      8,
+      15
+    ],
+    "overturn_max_deg": 63
+  }
+}

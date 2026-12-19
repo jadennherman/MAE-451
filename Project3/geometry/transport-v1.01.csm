@@ -1,0 +1,557 @@
+# V1.01 forward nose gear and extended bay. The V1 outer mold line is retained.
+# Project 3 transonic transport, conceptual geometry in meters.
+# Coordinates: x aft from nose, y starboard, z up from fuselage centerline.
+attribute capsLength $m
+
+# Display controls. Set these to zero for an outer-mold-line-only build.
+cfgpmtr showCabin 1
+cfgpmtr showBaggage 1
+cfgpmtr showFuelTanks 1
+cfgpmtr showExtendedGear 1
+cfgpmtr showGearBays 1
+
+despmtr fuselageLength 39.3
+despmtr fuselageDiameter 4.02
+despmtr wingSpan 35.91100109994151
+despmtr wingArea 124.0
+despmtr wingSweep 27.0
+despmtr wingDihedral 5.0
+despmtr kinkFraction 0.35
+despmtr rootChord 6.0827272620139
+despmtr tipChord 1.4225733112774441
+despmtr wingRootX 12.4
+despmtr wingRootZ -1.05
+despmtr rootThickness 0.13
+despmtr kinkThickness 0.115
+despmtr tipThickness 0.10
+despmtr tipWashout 2.0
+despmtr horizontalArea 34.0
+despmtr horizontalAR 4.6
+despmtr horizontalTaper 0.35
+despmtr horizontalSweep 32.0
+despmtr horizontalRootX 31.85
+despmtr horizontalRootZ 0.66
+despmtr horizontalRootThickness 0.10
+despmtr horizontalTipThickness 0.09
+despmtr verticalArea 24.5
+despmtr verticalSpan 6.15
+despmtr verticalTaper 0.32
+despmtr verticalSweep 38.0
+despmtr verticalRootX 30.80
+despmtr verticalRootZ 1.00
+despmtr verticalRootThickness 0.11
+despmtr verticalTipThickness 0.09
+despmtr nacelleX 11.7
+despmtr nacelleY 5.1
+despmtr nacelleZ -2.05
+despmtr nacelleLength 4.30
+despmtr nacelleRadius 1.12
+despmtr nacelleInletRatio 0.91
+despmtr nacelleExitRatio 0.63
+despmtr nacelleSectionThickness 0.060
+despmtr nacelleSectionCamber 0.025
+despmtr engineCGFraction 0.45
+despmtr pylonLowerChord 2.60
+despmtr pylonUpperChord 2.40
+despmtr pylonThickness 0.13
+
+# Stations and dimensions from the preliminary interior and gear layout.
+despmtr noseGearX 3.30
+despmtr mainGearX 19.65
+despmtr noseGearLength 2.55
+despmtr mainGearLength 3.1456119589090648
+despmtr forwardHoldStart 6.5
+despmtr forwardHoldEnd 13.8
+despmtr aftHoldStart 21.24
+despmtr aftHoldTaperStart 25.80
+despmtr aftHoldEndBottomZ -1.10
+despmtr aftHoldEndBottomWidth 1.60
+despmtr aftHoldEnd 28.7
+despmtr pressurizedStart 2.25
+despmtr pressurizedEnd 32.95
+despmtr structuralStart 1.1
+despmtr structuralEnd 37.45
+despmtr cockpitX 3.65
+despmtr apuX 37.0
+# Retain the center tank's fuselage station when the wing root chord changes.
+despmtr tankChordFraction 0.42809744508220077
+despmtr premiumRows 4
+despmtr premiumSeatsPerRow 4
+despmtr economyRows 26
+despmtr economySeatsPerRow 6
+despmtr economyPartialRowSeats 3
+despmtr premiumFirstRowX 6.36
+despmtr economyFirstRowX 10.10
+despmtr premiumPitch 0.9652
+despmtr economyPitch 0.7874
+despmtr exitGapAfterRow 11
+despmtr exitPitchIncrement 0.24
+despmtr rowSeatDepth 0.34
+despmtr cabinFloorZ -0.38
+despmtr cabinWidth 3.70
+despmtr cabinStart 5.18
+despmtr cabinEnd 31.20
+despmtr economyAisleWidth 0.54
+despmtr premiumAisleWidth 0.74
+despmtr economySeatWidth 0.43
+despmtr premiumSeatWidth 0.51
+despmtr economySeatSpacing 0.46
+despmtr premiumSeatSpacing 0.56
+despmtr baggageTopWidth 2.76
+despmtr baggageBottomWidth 1.66
+despmtr baggageTopZ -0.53
+despmtr baggageBottomZ -1.63
+despmtr groundZ -4.35
+despmtr mainGearTrack 7.60
+despmtr mainGearPivotOffset 0.95
+despmtr mainTireRadius 0.62
+despmtr noseTireRadius 0.38
+despmtr mainTireWidth 0.40
+despmtr noseTireWidth 0.23
+despmtr mainTireSpacing 0.58
+despmtr noseTireSpacing 0.32
+despmtr noseBayLength 3.22
+despmtr noseBayWidth 0.88
+despmtr noseBayHeight 0.81
+despmtr noseBayBottomZ -1.52
+despmtr baggageGearGap 0.025
+despmtr wingTankSpanEnd 0.80
+despmtr wingFrontSpar 0.18
+despmtr wingRearSpar 0.69
+despmtr centerTankLength 2.36
+despmtr centerTankWidth 3.08
+# The top at z = -0.465 m leaves 25 mm below the modeled cabin-floor underside.
+despmtr centerTankHeight 0.745
+despmtr centerTankBottomZ -1.21
+
+set fuseRadius fuselageDiameter/2
+set semispan wingSpan/2
+set kinkY kinkFraction*semispan
+set kinkChord wingArea/semispan-kinkFraction*rootChord-(1-kinkFraction)*tipChord
+set kinkX wingRootX+kinkY*tand(wingSweep)+(rootChord-kinkChord)/4
+set wingTipX wingRootX+semispan*tand(wingSweep)+(rootChord-tipChord)/4
+set horizontalHalfSpan sqrt(horizontalAR*horizontalArea)/2
+set horizontalRootChord horizontalArea/(horizontalHalfSpan*(1+horizontalTaper))
+set horizontalTipChord horizontalTaper*horizontalRootChord
+set horizontalTipX horizontalRootX+horizontalHalfSpan*tand(horizontalSweep)+(horizontalRootChord-horizontalTipChord)/4
+set verticalRootChord 2*verticalArea/(verticalSpan*(1+verticalTaper))
+set verticalTipChord verticalTaper*verticalRootChord
+set verticalTipX verticalRootX+verticalSpan*tand(verticalSweep)+(verticalRootChord-verticalTipChord)/4
+
+# Exact integrals over the two straight-taper wing panels.
+set outerPanelSpan semispan-kinkY
+set wingMeanChord (kinkY*(rootChord^2+rootChord*kinkChord+kinkChord^2)+outerPanelSpan*(kinkChord^2+kinkChord*tipChord+tipChord^2))/(3*wingArea/2)
+set wingMeanChordY (kinkY^2*(rootChord+2*kinkChord)/6+kinkY*outerPanelSpan*(kinkChord+tipChord)/2+outerPanelSpan^2*(kinkChord+2*tipChord)/6)/(wingArea/2)
+set wingQuarterX wingRootX+rootChord/4+wingMeanChordY*tand(wingSweep)
+set horizontalQuarterX horizontalRootX+horizontalRootChord/4+horizontalHalfSpan*(1+2*horizontalTaper)/(3*(1+horizontalTaper))*tand(horizontalSweep)
+set verticalQuarterX verticalRootX+verticalRootChord/4+verticalSpan*(1+2*verticalTaper)/(3*(1+verticalTaper))*tand(verticalSweep)
+
+set centerTankX wingRootX+tankChordFraction*rootChord
+set engineCGX nacelleX+engineCGFraction*nacelleLength
+set wingTankStartY fuseRadius+0.02
+set wingTankEndY wingTankSpanEnd*semispan
+set noseAxleZ groundZ+noseTireRadius
+set mainAxleZ groundZ+mainTireRadius
+set mainGearY mainGearTrack/2
+set mainPivotX mainGearX-mainGearPivotOffset
+set mainPivotZ mainAxleZ+sqrt(mainGearLength^2-mainGearPivotOffset^2)
+set noseBayX noseGearX-0.25
+
+outpmtr wingMeanChord
+outpmtr wingQuarterX
+outpmtr horizontalQuarterX
+outpmtr verticalQuarterX
+outpmtr centerTankX
+outpmtr engineCGX
+outpmtr kinkChord
+outpmtr horizontalRootChord
+outpmtr horizontalTipChord
+outpmtr verticalRootChord
+outpmtr verticalTipChord
+
+dimension gearColor 1 3 0
+dimension bayColor 1 3 0
+dimension tankColor 1 3 0
+dimension baggageColor 1 3 0
+dimension seatColor 1 3 0
+dimension serviceColor 1 3 0
+set gearColor "0.30;0.34;0.38;"
+set bayColor "0.88;0.52;0.24;"
+set tankColor "0.88;0.73;0.24;"
+set baggageColor "0.32;0.68;0.57;"
+set serviceColor "0.64;0.68;0.74;"
+
+# Superellipse sections use separate crown and belly radii in the aft cabin.
+# Keep the lower exponents close to an ellipse to round the aft sections.
+# Loft stations distribute the upsweep gradually from the hold to the cone tip.
+# Build in the UDP's x-y plane, then rotate to the fuselage y-z plane.
+mark
+skbeg 0 0 -0.42
+skend
+dimension sectionX 1 9 0
+set sectionX "0.028*fuselageLength; 0.076*fuselageLength; 0.132*fuselageLength; 24.00; 28.70; 31.20; 33.00; 34.65; 37.45"
+dimension sectionHalfWidth 1 9 0
+set sectionHalfWidth "0.52*fuseRadius; 0.83*fuseRadius; fuseRadius; fuseRadius; fuseRadius; 1.99; 1.74; 1.37; 0.63"
+dimension sectionTop 1 9 0
+set sectionTop "0.51*fuseRadius-0.27; 0.82*fuseRadius-0.10; fuseRadius; fuseRadius; 2.00; 1.95; 1.82; 1.63; 1.36"
+dimension sectionBottom 1 9 0
+set sectionBottom "-0.51*fuseRadius-0.27; -0.82*fuseRadius-0.10; -fuseRadius; -fuseRadius; -1.48; -0.95; -0.57; -0.13; 0.66"
+dimension sectionMidZ 1 9 0
+set sectionMidZ "-0.27; -0.10; 0; 0; 0; 0; 0; 0.26; 0.99"
+dimension sectionExponent 1 9 0
+set sectionExponent "2; 2; 2; 2; 2.3; 2.7; 2.5; 2.2; 2"
+patbeg section 9
+    set midZ sectionMidZ[1,section]
+    udparg supell rx sectionHalfWidth[1,section] ry_n sectionTop[1,section]-midZ
+    udprim supell ry_s midZ-sectionBottom[1,section] n_s sectionExponent[1,section]
+    rotatex 90 0 0
+    rotatez 90 0 0
+    translate sectionX[1,section] 0 midZ
+    ifthen section ge 3 and section le 4
+        store bodyBarrel section 1
+        restore bodyBarrel section
+    endif
+patend
+skbeg fuselageLength 0 1.22
+skend
+blend 0 0
+attribute _name $Fuselage
+attribute capsIntent $OuterMoldLine
+
+# The NACA sections provide placeholder loft thickness and camber.
+# Put the planform kink at a ruled seam and build each wing half separately.
+patbeg side 2
+    set sign 2*side-3
+    mark
+    udprim naca Thickness rootThickness Camber 0.015
+    scale rootChord
+    rotatex 90 0 0
+    translate wingRootX 0 wingRootZ
+    udprim naca Thickness kinkThickness Camber 0.015
+    scale kinkChord
+    rotatex 90 0 0
+    rotatey -tipWashout*kinkFraction kinkChord/4 0
+    translate kinkX sign*kinkY wingRootZ+kinkY*tand(wingDihedral)
+    udprim naca Thickness tipThickness Camber 0.015
+    scale tipChord
+    rotatex 90 0 0
+    rotatey -tipWashout tipChord/4 0
+    translate wingTipX sign*semispan wingRootZ+semispan*tand(wingDihedral)
+    rule
+    attribute _name $Wing
+    attribute capsIntent $OuterMoldLine
+    store WingForTank side 0
+    restore WingForTank side
+patend
+
+patbeg side 2
+    set sign 2*side-3
+    mark
+    udprim naca Thickness horizontalRootThickness
+    scale horizontalRootChord
+    rotatex 90 0 0
+    translate horizontalRootX 0 horizontalRootZ
+    udprim naca Thickness horizontalTipThickness
+    scale horizontalTipChord
+    rotatex 90 0 0
+    translate horizontalTipX sign*horizontalHalfSpan horizontalRootZ+horizontalHalfSpan*tand(5)
+    rule
+    attribute _name $HorizontalTail
+    attribute capsIntent $OuterMoldLine
+patend
+
+mark
+udprim naca Thickness verticalRootThickness
+scale verticalRootChord
+translate verticalRootX 0 verticalRootZ
+udprim naca Thickness verticalTipThickness
+scale verticalTipChord
+translate verticalTipX 0 verticalRootZ+verticalSpan
+rule
+attribute _name $VerticalTail
+attribute capsIntent $OuterMoldLine
+
+# The ESP nacelle UDF consumes a unit airfoil face as the cowl section.
+# Circular inlet and exit stations use the same radius in all quadrants.
+dimension nacelleFrontRadii 1 4 0
+dimension nacelleAftRadii 1 4 0
+dimension nacelleSectionPowers 1 4 0
+set nacelleFrontRadii "nacelleInletRatio*nacelleRadius; nacelleInletRatio*nacelleRadius; nacelleInletRatio*nacelleRadius; nacelleInletRatio*nacelleRadius"
+set nacelleAftRadii "nacelleExitRatio*nacelleRadius; nacelleExitRatio*nacelleRadius; nacelleExitRatio*nacelleRadius; nacelleExitRatio*nacelleRadius"
+set nacelleSectionPowers "2; 2; 2; 2"
+patbeg side 2
+    set sign 2*side-3
+    udprim naca Thickness nacelleSectionThickness Camber nacelleSectionCamber sharpte 1
+    udparg nacelle f_rad nacelleFrontRadii f_pow nacelleSectionPowers
+    udparg nacelle a_rad nacelleAftRadii a_pow nacelleSectionPowers
+    udprim nacelle length nacelleLength
+    translate nacelleX sign*nacelleY nacelleZ
+    attribute _name $Nacelle
+    attribute capsIntent $OuterMoldLine
+
+    mark
+    udprim naca Thickness pylonThickness
+    scale pylonLowerChord
+    translate nacelleX+0.9 sign*nacelleY nacelleZ+0.85*nacelleRadius
+    udprim naca Thickness pylonThickness
+    scale pylonUpperChord
+    translate wingRootX+nacelleY*tand(wingSweep)+0.75 sign*nacelleY wingRootZ+nacelleY*tand(wingDihedral)+0.08
+    rule
+    attribute _name $Pylon
+    attribute capsIntent $OuterMoldLine
+patend
+
+# Fuel envelopes. Intersect the spar-bounded space with a copy of each wing
+# half. The resulting gross volume extends to the aerodynamic skin.
+set grossWingTankVolume 0
+set wingTankMomentX 0
+patbeg side 2
+    set sign 2*side-3
+    mark
+    patbeg station 3
+        ifthen station eq 1
+            set tankY wingTankStartY
+        elseif station eq 2
+            set tankY kinkY
+        else
+            set tankY wingTankEndY
+        endif
+        set includeStation 1
+        ifthen station eq 2
+            ifthen kinkY le wingTankStartY or kinkY ge wingTankEndY
+                set includeStation 0
+            endif
+        endif
+        ifthen includeStation eq 1
+            ifthen tankY le kinkY
+                set chord rootChord+(kinkChord-rootChord)*tankY/kinkY
+                set thickness rootThickness+(kinkThickness-rootThickness)*tankY/kinkY
+            else
+                set chord kinkChord+(tipChord-kinkChord)*(tankY-kinkY)/outerPanelSpan
+                set thickness kinkThickness+(tipThickness-kinkThickness)*(tankY-kinkY)/outerPanelSpan
+            endif
+            set leadingX wingRootX+rootChord/4+tankY*tand(wingSweep)-chord/4
+            set halfHeight thickness*chord
+            skbeg wingFrontSpar*chord 0 -halfHeight
+            linseg wingFrontSpar*chord 0 halfHeight
+            linseg wingRearSpar*chord 0 halfHeight
+            linseg wingRearSpar*chord 0 -halfHeight
+            linseg wingFrontSpar*chord 0 -halfHeight
+            skend
+            rotatey -tipWashout*tankY/semispan chord/4 0
+            translate leadingX sign*tankY wingRootZ+tankY*tand(wingDihedral)
+        endif
+    patend
+    rule
+    restore WingForTank side
+    intersect
+    set grossWingTankVolume grossWingTankVolume+@volume
+    set wingTankMomentX wingTankMomentX+@volume*@xcg
+    attribute _name !$WingTank_+side
+    attribute capsIntent $FuelEnvelope
+    attribute _color tankColor
+    ifthen showFuelTanks eq 0
+        store HiddenWingTank side 0
+    endif
+patend
+
+box centerTankX-centerTankLength/2 -centerTankWidth/2 centerTankBottomZ centerTankLength centerTankWidth centerTankHeight
+set grossCenterTankVolume @volume
+attribute _name $CenterTank
+attribute capsIntent $FuelEnvelope
+attribute _color tankColor
+ifthen showFuelTanks eq 0
+    store HiddenCenterTank 0 0
+endif
+outpmtr grossWingTankVolume
+outpmtr grossCenterTankVolume
+set wingTankX wingTankMomentX/grossWingTankVolume
+outpmtr wingTankX
+
+# Static gear. Ground contact is set by the wheel radius and ground datum.
+ifthen showExtendedGear ne 0
+    cylinder noseGearX 0 noseAxleZ noseGearX 0 noseAxleZ+noseGearLength 0.085
+    attribute _name $NoseStrut
+    attribute capsIntent $ExtendedGear
+    attribute _color gearColor
+    cylinder noseGearX -noseTireSpacing/2 noseAxleZ noseGearX noseTireSpacing/2 noseAxleZ 0.060
+    attribute _name $NoseAxle
+    attribute capsIntent $ExtendedGear
+    attribute _color gearColor
+    patbeg side 2
+        set sign 2*side-3
+        set noseWheelY sign*noseTireSpacing/2
+        cylinder noseGearX noseWheelY-noseTireWidth/2 noseAxleZ noseGearX noseWheelY+noseTireWidth/2 noseAxleZ noseTireRadius
+        attribute _name !$NoseTire_+side
+        attribute capsIntent $ExtendedGear
+        attribute _color gearColor
+
+        cylinder mainGearX sign*mainGearY mainAxleZ mainPivotX sign*mainGearY mainPivotZ 0.13
+        attribute _name !$MainStrut_+side
+        attribute capsIntent $ExtendedGear
+        attribute _color gearColor
+        cylinder mainGearX sign*mainGearY-mainTireSpacing/2 mainAxleZ mainGearX sign*mainGearY+mainTireSpacing/2 mainAxleZ 0.095
+        attribute _name !$MainAxle_+side
+        attribute capsIntent $ExtendedGear
+        attribute _color gearColor
+        patbeg wheel 2
+            set wheelY sign*mainGearY+(2*wheel-3)*mainTireSpacing/2
+            set wheelId 2*(side-1)+wheel
+            cylinder mainGearX wheelY-mainTireWidth/2 mainAxleZ mainGearX wheelY+mainTireWidth/2 mainAxleZ mainTireRadius
+            attribute _name !$MainTire_+wheelId
+            attribute capsIntent $ExtendedGear
+            attribute _color gearColor
+        patend
+    patend
+endif
+
+# Stowage reservations only. No gear mechanism or swept path is modeled.
+ifthen showGearBays ne 0
+    box noseBayX -noseBayWidth/2 noseBayBottomZ noseBayLength noseBayWidth noseBayHeight
+    attribute _name $NoseGearBay
+    attribute capsIntent $GearBay
+    attribute _color bayColor
+    box mainGearX-1.25 -1.10 -1.56 2.80 2.20 0.74
+    attribute _name $MainGearBay
+    attribute capsIntent $GearBay
+    attribute _color bayColor
+endif
+
+# Baggage envelopes follow the lower fuselage. The forward hold is recessed
+# around the nose bay, with a 25 mm packaging allowance around the reservation.
+dimension baggageHoldVolume 1 2 0
+dimension baggageHoldX 1 2 0
+patbeg hold 2
+    ifthen hold eq 1
+        set holdStart forwardHoldStart
+        set holdEnd forwardHoldEnd
+    else
+        set holdStart aftHoldStart
+        set holdEnd aftHoldEnd
+    endif
+    ifthen hold eq 1
+        skbeg holdStart -baggageTopWidth/2 baggageTopZ
+        linseg holdStart -baggageBottomWidth/2 baggageBottomZ
+        linseg holdStart baggageBottomWidth/2 baggageBottomZ
+        linseg holdStart baggageTopWidth/2 baggageTopZ
+        linseg holdStart -baggageTopWidth/2 baggageTopZ
+        skend
+        extrude holdEnd-holdStart 0 0
+    else
+        mark
+        dimension holdX 1 3 0
+        dimension holdWidth 1 3 0
+        dimension holdBottom 1 3 0
+        set holdX "holdStart; aftHoldTaperStart; holdEnd"
+        set holdWidth "baggageBottomWidth; baggageBottomWidth; aftHoldEndBottomWidth"
+        set holdBottom "baggageBottomZ; baggageBottomZ; aftHoldEndBottomZ"
+        patbeg station 3
+            set xHold holdX[1,station]
+            set halfBottom holdWidth[1,station]/2
+            set bottomZ holdBottom[1,station]
+            skbeg xHold -baggageTopWidth/2 baggageTopZ
+            linseg xHold -halfBottom bottomZ
+            linseg xHold halfBottom bottomZ
+            linseg xHold baggageTopWidth/2 baggageTopZ
+            linseg xHold -baggageTopWidth/2 baggageTopZ
+            skend
+        patend
+        rule
+    endif
+    ifthen holdStart lt noseBayX+noseBayLength+baggageGearGap and holdEnd gt noseBayX-baggageGearGap
+        box noseBayX-baggageGearGap -noseBayWidth/2-baggageGearGap noseBayBottomZ-baggageGearGap noseBayLength+2*baggageGearGap noseBayWidth+2*baggageGearGap noseBayHeight+2*baggageGearGap
+        subtract
+    endif
+    translate 0 0 0
+    set baggageHoldVolume[1,hold] @volume
+    set baggageHoldX[1,hold] @xcg
+    attribute _name !$BaggageHold_+hold
+    attribute capsIntent $Baggage
+    attribute _color baggageColor
+    ifthen showBaggage eq 0
+        store HiddenBaggageHold hold 0
+    endif
+patend
+outpmtr baggageHoldVolume
+outpmtr baggageHoldX
+
+# Seat envelopes preserve the seat count, pitches, aisle and exit gap.
+ifthen showCabin ne 0
+    box cabinStart -cabinWidth/2 cabinFloorZ-0.06 cabinEnd-cabinStart cabinWidth 0.06
+    attribute _name $CabinFloor
+    attribute capsIntent $Cabin
+    attribute _color serviceColor
+    patbeg cabinClass 2
+        ifthen cabinClass eq 1
+            set numRows premiumRows
+            set seatsPerRow premiumSeatsPerRow
+            set firstRowX premiumFirstRowX
+            set pitch premiumPitch
+            set aisle premiumAisleWidth
+            set seatWidth premiumSeatWidth
+            set seatSpacing premiumSeatSpacing
+            set seatColor "0.27;0.37;0.64;"
+        else
+            set numRows economyRows
+            ifthen economyPartialRowSeats gt 0
+                set numRows numRows+1
+            endif
+            set seatsPerRow economySeatsPerRow
+            set firstRowX economyFirstRowX
+            set pitch economyPitch
+            set aisle economyAisleWidth
+            set seatWidth economySeatWidth
+            set seatSpacing economySeatSpacing
+            set seatColor "0.29;0.53;0.73;"
+        endif
+        patbeg row numRows
+            set rowX firstRowX+(row-1)*pitch
+            set seatsThisRow seatsPerRow
+            set firstSeat 0
+            ifthen cabinClass eq 2
+                ifthen row gt exitGapAfterRow
+                    set rowX rowX+exitPitchIncrement
+                endif
+                ifthen row gt economyRows
+                    set seatsThisRow economyPartialRowSeats
+                    set firstSeat seatsPerRow-economyPartialRowSeats
+                endif
+            endif
+            patbeg seat seatsThisRow
+                set position firstSeat+seat
+                ifthen position le seatsPerRow/2
+                    set seatY -aisle/2-seatWidth-(seatsPerRow/2-position)*seatSpacing
+                else
+                    set seatY aisle/2+(position-seatsPerRow/2-1)*seatSpacing
+                endif
+                set seatId (cabinClass-1)*1000+(row-1)*seatsPerRow+position
+                box rowX seatY cabinFloorZ rowSeatDepth seatWidth 1.02
+                attribute _name !$CabinSeat_+seatId
+                attribute _color seatColor
+                attribute capsIntent $Cabin
+            patend
+        patend
+    patend
+    box 2.25 -1.02 cabinFloorZ 2.77 2.04 1.18
+    attribute _name $FlightDeckEnvelope
+    attribute capsIntent $Cabin
+    attribute _color serviceColor
+    box cabinStart 0.42 cabinFloorZ 1.05 1.18 1.42
+    attribute _name $ForwardGalley
+    attribute capsIntent $Cabin
+    attribute _color serviceColor
+    box cabinStart -1.60 cabinFloorZ 1.05 1.18 1.42
+    attribute _name $ForwardLavatory
+    attribute capsIntent $Cabin
+    attribute _color serviceColor
+    box cabinEnd 0.42 cabinFloorZ pressurizedEnd-cabinEnd 0.94 1.34
+    attribute _name $AftGalley
+    attribute capsIntent $Cabin
+    attribute _color serviceColor
+    box cabinEnd -1.36 cabinFloorZ pressurizedEnd-cabinEnd 0.94 1.34
+    attribute _name $AftLavatoryZone
+    attribute capsIntent $Cabin
+    attribute _color serviceColor
+endif
+
+end

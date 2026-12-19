@@ -94,17 +94,19 @@ class MissionModel:
                           * (1 - self.m.downwash_gradient))
         return o.wingQuarterX + self.aero.tail_arm * tail_slope_ref / (wing_slope + tail_slope_ref)
 
+    def weight_assumptions(self, takeoff_kg):
+        """Use the same Raymer sizing and tank inputs in the mission and loading checks."""
+        sizing_mass = takeoff_kg if self.airframe_sizing_mass_kg is None else self.airframe_sizing_mass_kg
+        mlw = min(self.weights.mlw_kg, sizing_mass)
+        capacity = self.wing_capacity + self.center_capacity
+        return replace(self.weights, mtow_kg=sizing_mass, mlw_kg=mlw, mzfw_kg=min(self.weights.mzfw_kg, mlw),
+                       usable_fuel_kg=capacity, center_tank_fraction=self.center_capacity / capacity)
+
     def run(self, takeoff_kg):
         """Fly a trial mass and return the next mass implied by fuel burn."""
         m, o = self.m, self.geometry.outputs
         factors = self.sensitivity
-        sizing_mass = takeoff_kg if self.airframe_sizing_mass_kg is None else self.airframe_sizing_mass_kg
-        mlw = min(self.weights.mlw_kg, sizing_mass)
-        assumptions = replace(self.weights, mtow_kg=sizing_mass, mlw_kg=mlw,
-                              mzfw_kg=min(self.weights.mzfw_kg, mlw),
-                              usable_fuel_kg=self.wing_capacity + self.center_capacity,
-                              center_tank_fraction=self.center_capacity / (self.wing_capacity + self.center_capacity))
-        items = estimate_empty(self.geometry, assumptions)
+        items = estimate_empty(self.geometry, self.weight_assumptions(takeoff_kg))
         raw_oew = sum(item.mass_kg for item in items)
         oew = raw_oew + factors.empty_mass_allowance_kg
         zero_fuel = oew + self.payload_kg

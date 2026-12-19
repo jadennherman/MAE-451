@@ -1,0 +1,120 @@
+{
+  "baseline_csm_sha256": "ecb0a05c1812a1e03673cbf5c65b7e32632c35d3c2d15a35867d23deaf124462",
+  "study_csm_sha256": "5172a22487f8882cec87f7edfb4351f0a2db26a2610db1a8b4f26a7bee71c5ea",
+  "missions": {
+    "primary": {
+      "range_nm": 3300,
+      "alternate_nm": 100,
+      "reserve_min": 45,
+      "cruise_mach": 0.78,
+      "cruise_ft": 35000,
+      "taxi_out_min": 20,
+      "taxi_in_min": 10,
+      "takeoff_min": 1,
+      "climb_fpm": 1500,
+      "descent_fpm": 1500,
+      "altitude_step_ft": 1000,
+      "distance_step_nm": 25,
+      "downwash_gradient": 0.35,
+      "passengers": null,
+      "alternate_cruise_ft": 10000,
+      "alternate_cruise_mach": 0.42
+    },
+    "stretch": {
+      "range_nm": 3500.0,
+      "alternate_nm": 100,
+      "reserve_min": 45,
+      "cruise_mach": 0.78,
+      "cruise_ft": 35000,
+      "taxi_out_min": 20,
+      "taxi_in_min": 10,
+      "takeoff_min": 1,
+      "climb_fpm": 1500,
+      "descent_fpm": 1500,
+      "altitude_step_ft": 1000,
+      "distance_step_nm": 25,
+      "downwash_gradient": 0.35,
+      "passengers": null,
+      "alternate_cruise_ft": 10000,
+      "alternate_cruise_mach": 0.42
+    }
+  },
+  "main_shifts_m": [
+    -0.5,
+    -0.25,
+    0.0,
+    0.25,
+    0.5,
+    0.75
+  ],
+  "ride_height_increases_m": [
+    0.0,
+    0.3,
+    0.6,
+    0.9,
+    1.2,
+    1.5,
+    1.65
+  ],
+  "aft_belly_rises_m": [
+    0.0,
+    0.3,
+    0.6,
+    0.9,
+    1.2
+  ],
+  "compression_m": 0.15,
+  "base_cg_height_range_m": [
+    2.5,
+    4.5
+  ],
+  "preliminary_static_margin_minimum_pct_mac": 0,
+  "controlled_cabin_mean_tolerance_m": 0.5,
+  "controlled_forward_baggage_mass_fractions": [
+    0.4,
+    0.6
+  ],
+  "rotation": {
+    "high_lift_cases": {
+      "nominal": {
+        "takeoff_cl_max": 2.0,
+        "landing_cl_max": 2.5,
+        "takeoff_flap_cd": 0.022
+      }
+    }
+  },
+  "field_assumptions": {
+    "takeoff_limit_m": 2300,
+    "landing_limit_m": 1800,
+    "dispatch_landing_fraction": 0.6,
+    "second_segment_gradient": 0.024,
+    "rolling_friction": 0.02,
+    "braking_friction": 0.38,
+    "takeoff_ground_cl": 0.65,
+    "spoilers_ground_cl": 0.15,
+    "gear_cd": 0.018,
+    "oei_cd": 0.01,
+    "landing_flap_cd": 0.05,
+    "takeoff_oswald": 0.75,
+    "landing_oswald": 0.72,
+    "ground_induced_factor": 0.6,
+    "rotation_allowance_s": 2,
+    "rejection_allowance_s": 2,
+    "failure_to_decision_speed_m_s": 1.5433333333333332,
+    "landing_brake_delay_s": 1,
+    "landing_flare_load_factor": 1.15,
+    "ground_steps": 160,
+    "decision_speed_samples": 25
+  },
+  "field": {
+    "altitude_ft": 0,
+    "delta_isa_k": 0
+  },
+  "touchdown_and_tipback_minimum_deg": 15,
+  "nose_load_limits_pct": [
+    8,
+    15
+  ],
+  "roll_clearance_check_deg": 5,
+  "overturn_maximum_deg": 63
+}

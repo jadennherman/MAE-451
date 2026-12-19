@@ -177,3 +177,9 @@ Screened V1.02 at Mach 0.78 and FL350 across the full-payload 3,300 nmi cruise. 
 ### V1.03 wing airfoil loft
 
 Saved the screened NASA SC(2) loft as [V1.03](../geometry/transport-v1.03.csm). The revision carries forward the gear fit result from the screening study, with both main-gear pivots roughly 18 mm outside the wing skin.
+
+### Aero, controls, and flight envelope
+
+Compared V1.03 and the independent twinjet using each airframe's closed cruise-entry and stretch mass. Added clean and high-lift speed sweeps, design-mission tail force and trim drag, an airspeed and rudder-effectiveness sensitivity for one-engine yaw balance, updated takeoff rotation, and the clean climb and maneuver envelopes. At cruise-entry mass, service ceilings are about 38,700 ft and 38,500 ft. The screened minimum sustained radius grows from about 1.1 km at sea level to about 6 km at FL350.
+
+Both nominal forward-CG rotation cases and steady pitch screens pass their assumed limits. The aft-CG engine-out yaw screen at V2 asks for 32.1° on V1.03 and 33.3° on the independent twinjet against a 25° nominal rudder travel assumption. The result leaves directional control open while the field model continues to report separate climb-gradient estimates. The NASA donor loft remains provisional in section aerodynamics. [Methods and results](../sizing/flight-envelope.md).

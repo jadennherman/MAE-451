@@ -1,0 +1,33 @@
+{
+  "geometry": {
+    "V1.03": {
+      "path": "geometry/transport-v1.03.csm",
+      "sha256": "1a741e0f516de51d12a5983abbe3558fc8e0b0582a3ad926e186c250e315d891"
+    },
+    "Independent twinjet": {
+      "path": "optimization/clean_sheet/results/optimized-twinjet.csm",
+      "sha256": "18ccdf512a8fe76791c87033848797e91336ea7c5ea80372162a2a504eb6cdab"
+    }
+  },
+  "assumed_speed_limit_keas": 330,
+  "assumed_mach_limit": 0.82,
+  "assumed_limit_load_factors": [
+    -1.0,
+    2.5
+  ],
+  "illustrative_clean_stall_cl": [
+    -0.75,
+    1.35
+  ],
+  "service_ceiling_criterion_fpm": 100,
+  "assumed_rudder_limit_deg": 25.0,
+  "assumed_tail_cl_limit": 1.05,
+  "approach_pitch_assumptions": {
+    "flap_delta_cl": 0.95,
+    "flap_delta_cm": -0.15,
+    "flap_downwash_deg": 5.0,
+    "elevator_effectiveness": 0.45,
+    "elevator_up_deg": 25.0,
+    "stabilizer_incidence_deg": 0.0
+  }
+}

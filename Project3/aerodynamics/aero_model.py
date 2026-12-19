@@ -171,8 +171,9 @@ class CleanAero:
         return cd
 
     def at_lift(self, mach, altitude_m, cl, cg_pct_mac=25, wing_korn_factor=None,
-                *, include_wing_strips=False):
-        """Evaluate a clean trimmed point at prescribed aircraft CL."""
+                *, include_wing_strips=False, flap_delta_cl=0., flap_delta_cm=0.,
+                wing_oswald=None, cd0_increment=0.):
+        """Evaluate a trimmed point with optional conceptual configuration increments."""
         if not all(isfinite(v) for v in (mach, cl, cg_pct_mac)) or not 0.15 <= mach <= 0.86:
             raise ValueError("Clean model supports finite CL and CG inputs and Mach 0.15–0.86")
         korn = self.a.supercritical_korn_factor if wing_korn_factor is None else wing_korn_factor
@@ -185,13 +186,14 @@ class CleanAero:
         q = 0.7 * pressure * mach**2
         cg_x = self.mac_le + cg_pct_mac / 100 * self.mac
         # Positive moments are nose-up; x increases aft.
-        tail_cl_ref = (a.wingbody_cm_ac * self.mac + cl * (cg_x - o.wingQuarterX)) / self.tail_arm
+        cm_ac = a.wingbody_cm_ac + flap_delta_cm
+        tail_cl_ref = (cm_ac * self.mac + cl * (cg_x - o.wingQuarterX)) / self.tail_arm
         wing_cl = cl - tail_cl_ref
         tail_scale = a.tail_q_ratio * d.horizontalArea / self.area
         tail_cl = tail_cl_ref / tail_scale
         wing_slope = finite_lift_slope(self.wing_ar, mach, self.wing_sweep,
                                        a.section_lift_efficiency, self.wing_body_factor)
-        alpha = a.wing_zero_lift_deg - self.washout_deg + degrees(wing_cl / wing_slope)
+        alpha = a.wing_zero_lift_deg - self.washout_deg + degrees((wing_cl - flap_delta_cl) / wing_slope)
 
         # Elliptical span loading with a washout perturbation normalized to conserve lift.
         wing = self.wing
@@ -208,11 +210,14 @@ class CleanAero:
         cd_wave_wing = float(wing_wave @ wing.area / self.area)
         cd_wave_tail = float((a.tail_q_ratio * (h_wave @ self.horizontal.area)
                               + v_wave @ self.vertical.area) / self.area)
-        cd_induced = cl**2 / (pi * a.wing_oswald * self.wing_ar)
-        trimmed_induced = (wing_cl**2 / (pi * a.wing_oswald * self.wing_ar)
+        wing_efficiency = a.wing_oswald if wing_oswald is None else wing_oswald
+        cd_induced = cl**2 / (pi * wing_efficiency * self.wing_ar)
+        trimmed_induced = (wing_cl**2 / (pi * wing_efficiency * self.wing_ar)
                            + tail_scale * tail_cl**2 / (pi * a.tail_oswald * d.horizontalAR))
         cd_trim = trimmed_induced - cd_induced
         components = self.parasite(mach, rho * speed / viscosity)
+        if cd0_increment:
+            components["flaps_and_gear"] = cd0_increment
         cd_parasite = sum(components.values())
         cd_wave = cd_wave_wing + cd_wave_tail
         cd = cd_parasite + cd_induced + cd_trim + cd_wave

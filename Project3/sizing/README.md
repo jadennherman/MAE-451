@@ -1,5 +1,7 @@
 # Mission, weight closure, and sizing
 
+See the [V1.03 and independent twinjet flight envelope](flight-envelope.md) for the final-version configuration aero, pitch trim, yaw screen, climb, and maneuver comparison.
+
 From the repository root with the ESP Python interpreter selected, run `python3 -m Project3.sizing.sizing_model`. The run writes the [summary](results/summary.json), [closure iterations](results/closure_iterations.csv), [mission trajectory](results/mission.csv), [fuel and stability figure](results/mission.png), and [inputs](results/inputs.json). Use `--csm` to evaluate a compatible ESP geometry. The [stretch-case results](results/stretch/summary.json) use `--range-nm 3500 --output-dir Project3/sizing/results/stretch`.
 
 ## Fixed-geometry results
